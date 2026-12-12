@@ -45,6 +45,7 @@ Latency includes the remote service and internet round trip from the benchmark c
 | Terra none | `gpt-5.6-terra` | 3 | 55.46 ± 1.29 | 81.88 | 1.360 |
 | Terra low | `gpt-5.6-terra` | 3 | 52.06 ± 3.48 | 95.76 | 2.134 |
 | Astra low | `gpt-6-astra` | 3 | 49.51 ± 4.44 | 99.86 | 2.353 |
+| SubQ Snap 1.3 | `subq-snap-1.3` | 3 | 46.16 ± 0.78 | 71.67 | 1.656 |
 | Luna low | `gpt-5.6-luna` | 3 | 45.45 ± 0.70 | 89.93 | 2.443 |
 | GLiDE (Fastino) | `fastino/GLiDE` | 3 | 39.43 ± 2.11 | 80.49 | 5.546 |
 | Claude Haiku 5.5 low | `claude-haiku-5-5` | 3 | 36.56 ± 0.09 | 95.35 | 3.660 |
@@ -227,6 +228,10 @@ uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
 uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
   --out runs/my-gemini-decision --provider gemini-decisions --model gemini-decision-1
 
+# SubQ Snap 1.3 native System One API
+uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
+  --out runs/my-subq-snap --provider subq --model subq-snap-1.3
+
 # Claude models (Anthropic Messages API with strict structured outputs)
 uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
   --out runs/my-claude --provider anthropic --model claude-haiku-5-5 --effort low
@@ -257,6 +262,19 @@ Decisions provider. The API echoes no model name, so the recorded served model i
 As announced on November 11, 2026, the endpoint charges $0.10 per million input tokens and nothing
 for output; one 480-request pass used about 1.46M input tokens. The API key's rate limit can
 reject part of a pass with HTTP 429; the retries are excluded from model timing.
+
+The SubQ provider uses `SUBQ_API_KEY` and the optional `SUBQ_BASE_URL` (default
+`https://api.subq.ai`). The adapter calls Subquadratic's
+[Decisions API](https://docs.subq.ai/endpoints/decisions-api/) (`POST /v1/systemone`) with
+`subq-snap-1.3`; the moving alias `subq-snap-latest` is not accepted, so a run cannot change
+model version partway. The API takes System One requests as they are, so the adapter sends the
+state and questions unchanged and keeps the returned probabilities and confidence. The API
+documents no refusal, so any rejected request stops the run. Timeout, workers and retries follow
+the OpenAI Decisions provider; the API sends no `Retry-After`, so HTTP 429 and 5xx (including 529,
+overloaded) are retried with the runner's own backoff. Subquadratic currently offers the model free
+of charge, so costs here use its standard rate from the December 7, 2026 release notes: $0.04 per
+million text input tokens, with free output. One 480-request pass used about 1.37M input tokens,
+about $0.055 at that rate.
 
 The Anthropic provider uses `ANTHROPIC_API_KEY` and the optional `ANTHROPIC_BASE_URL`. It sends
 the same system prompt as the OpenAI Responses adapter, with the questions and the state as two

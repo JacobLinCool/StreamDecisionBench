@@ -403,3 +403,10 @@ _site/
 !/runs/lite-v1-gemini-decision-1-20261112-pass[123]-retry-v1/run.json
 !/runs/lite-v1-gemini-decision-1-20261112-pass[123]-retry-v1/episodes.json
 !/runs/lite-v1-gemini-decision-1-20261112-pass[123]-retry-v1/events.jsonl
+
+# SubQ Snap 1.3 Decisions API: publish only the three immutable recording inputs.
+!/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/
+/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/*
+!/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/run.json
+!/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/episodes.json
+!/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/events.jsonl

@@ -163,5 +163,10 @@
     "light": "#1e3a8a",
     "dark": "#93c5fd",
     "dash": "solid"
+  },
+  "SubQSnap": {
+    "light": "#e11d48",
+    "dark": "#fb7185",
+    "dash": "solid"
   }
 }

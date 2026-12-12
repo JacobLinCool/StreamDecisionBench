@@ -72,3 +72,10 @@ HOSTED_PASSES["GeminiDecision"] = tuple(
     ("gemini-decision-1-20261112" + (f"/pass{index}" if index > 1 else ""),
      f"lite-v1-gemini-decision-1-20261112-pass{index}-retry-v1")
     for index in range(1, 4))
+
+# SubQ Snap 1.3 through Subquadratic's Decisions API: native System One, no generation settings.
+HOSTED_LABELS["SubQSnap"] = "SubQ Snap 1.3"
+HOSTED_PASSES["SubQSnap"] = tuple(
+    ("subq-snap-1-3-20261212" + (f"/pass{index}" if index > 1 else ""),
+     f"lite-v1-subq-snap-1-3-20261212-pass{index}-retry-v1")
+    for index in range(1, 4))

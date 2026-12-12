@@ -184,6 +184,7 @@ def write_index() -> None:
         "combine disjoint six-scenario and presenter sessions. GLiDE and GPT-6-Luna through the Decisions API completed three passes without failed attempts; "
         "Claude Haiku 5.5 thinking off completed its three passes without failed attempts, and Claude Haiku 5.5 low recovered one timeout; "
         "Gemini Decision 1 recovered every HTTP 429 rate-limit rejection, with ten attempts per request in its second pass; "
+        "SubQ Snap 1.3 completed its three passes without failed attempts; "
         "Clef Flash's original pass retains its two recovered timeout attempts. "
         "The self-hosted table shows the referenced individual recordings; the public leaderboard averages their three passes. "
         "No model query is made by this analysis.", "",
