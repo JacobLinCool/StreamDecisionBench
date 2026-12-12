@@ -32,12 +32,15 @@ def is_transport_error(error: Exception) -> bool:
 
 
 def run_episode(episode: dict, factory: Callable, log: Callable, *, workers: int = 32,
-                max_attempts: int = 5, retry_delay_s: float = 0.5) -> tuple[list[dict], list[dict]]:
+                max_attempts: int = 5, retry_delay_s: float = 0.5,
+                gate: Callable[[], None] | None = None) -> tuple[list[dict], list[dict]]:
     """One pipelined request per release, across-episode concurrency exactly one.
 
     The returned state is committed inside the worker, not reconstructed later.
     Connectivity errors and explicit rate limits are retried. Every attempt is logged, while actual
-    wall-clock acceptance remains separate from retry-excluded scoring.
+    wall-clock acceptance remains separate from retry-excluded scoring. A gate, if given, is called
+    once just before the episode clock starts, so two settings recorded together can start each
+    episode at the same instant.
     """
     if workers < 1:
         raise ValueError("workers must be positive")
@@ -53,6 +56,8 @@ def run_episode(episode: dict, factory: Callable, log: Callable, *, workers: int
     horizon = len(episode["steps"]) * episode["tick_seconds"]
     latest = -1
     retry_not_before = 0.0
+    if gate is not None:
+        gate()
     start = time.monotonic()
 
     def persist(event: dict) -> None:
@@ -105,6 +110,11 @@ def run_episode(episode: dict, factory: Callable, log: Callable, *, workers: int
                 refused = [k for k, v in wire.items() if v == INVALID]
                 if refused:
                     r["refused_questions"] = refused
+                # Reported option distributions (decision interfaces such as Jev), keyed by wire label.
+                probabilities = {k: a["probabilities"] for k, a in response["answers"].items()
+                                 if isinstance(a, dict) and isinstance(a.get("probabilities"), dict)}
+                if probabilities:
+                    r["probabilities"] = probabilities
             except Exception as error:
                 # Never persist exception bodies, which may echo private inputs.
                 transient_http = isinstance(error, RetryableHTTPError)
@@ -190,7 +200,7 @@ def run_episode(episode: dict, factory: Callable, log: Callable, *, workers: int
 
 
 def run_dataset(episodes: list[dict], manifest: dict, factory: Callable, output: Path, config: dict,
-                progress: Callable = print) -> dict:
+                progress: Callable = print, gate: Callable[[], None] | None = None) -> dict:
     from streamdecisionbench.lite.retry_scoring import PROTOCOL, normalized_episode_scores, summarize_normalized
 
     if config["protocol"] != PROTOCOL:
@@ -211,7 +221,8 @@ def run_dataset(episodes: list[dict], manifest: dict, factory: Callable, output:
             for i, episode in enumerate(episodes, 1):
                 progress(f"[{i}/{len(episodes)}] {episode['episode_id']}: live release started", flush=True)
                 records, releases = run_episode(episode, factory, log, workers=config["workers"],
-                                                max_attempts=config["max_attempts"], retry_delay_s=config["retry_delay_s"])
+                                                max_attempts=config["max_attempts"], retry_delay_s=config["retry_delay_s"],
+                                                gate=gate)
                 raw = episode_scores(episode, records, releases)
                 score = normalized_episode_scores(episode, records, releases)
                 results.append(score)

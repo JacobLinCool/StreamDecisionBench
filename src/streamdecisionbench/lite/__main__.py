@@ -140,7 +140,7 @@ def merge_runs(parts: list[Path], data: Path, output: Path, *, allow_served_mode
     return combined["scores"]
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("build")
@@ -156,6 +156,9 @@ def main() -> None:
     run.add_argument("--timeout", type=float, help="request timeout in seconds (default: 300 for Fastino, 60 for Wity, 30 for Perplexity, 20 otherwise)")
     run.add_argument("--max-attempts", type=int, default=5)
     run.add_argument("--retry-delay", type=float, default=0.5)
+    run.add_argument("--tick-seconds", type=float,
+                     help="release one time step every this many seconds instead of the dataset's interval; requests are "
+                          "unchanged because states count ticks (such a run cannot be merged with runs of the build)")
     subset = run.add_mutually_exclusive_group()
     subset.add_argument("--families", help="comma-separated task families to record (default: every episode)")
     subset.add_argument("--episodes", help="comma-separated episode ids to record (default: every episode)")
@@ -167,125 +170,144 @@ def main() -> None:
     merge.add_argument("--out", type=Path, required=True)
     merge.add_argument("--allow-served-model-change", action="store_true",
                        help="combine parts even if the provider served different model versions")
+    return parser
+
+
+def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tuple[list, dict, object, dict]:
+    """Validate a run command; return its episodes, dataset manifest, adapter factory and frozen config."""
+    from streamdecisionbench.cli import load_dotenv
+
+    load_dotenv()
+    openai = args.provider == "openai"
+    if args.timeout is None:
+        args.timeout = {"wity": 60.0, "perplexity": 30.0, "fastino": 300.0}.get(args.provider, 20.0)
+    credentials = {"openai": ("OPENAI_API_KEY",), "openai-decisions": ("OPENAI_API_KEY",),
+                   "gemini-decisions": ("GEMINI_API_KEY",),
+                   "anthropic": ("ANTHROPIC_API_KEY",), "typesafe": ("TYPESAFE_API_KEY",),
+                   "wity": ("WITY_API_KEY",),
+                   "perplexity": ("PERPLEXITY_API_KEY",),
+                   "fastino": ("FASTINO_API_KEY",),
+                   "cloudflare": ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AUTH_TOKEN")}
+    for key in credentials[args.provider]:
+        if not os.environ.get(key):
+            parser.error(f"{key} is required")
+    endpoint = {"openai": "OPENAI_BASE_URL", "openai-decisions": "OPENAI_BASE_URL", "gemini-decisions": "GEMINI_BASE_URL",
+                "anthropic": "ANTHROPIC_BASE_URL", "typesafe": "TYPESAFE_BASE_URL", "wity": "WITY_BASE_URL",
+                "perplexity": "PERPLEXITY_BASE_URL", "fastino": "FASTINO_BASE_URL"}.get(args.provider)
+    if args.reasoning is not None and args.provider != "wity":
+        parser.error(f"--reasoning is not accepted for {args.provider}")
+    if args.provider == "wity" and args.model != "wity-1":
+        parser.error("Wity model must be wity-1; the API does not select models")
+    if args.provider not in {"openai", "anthropic"} and args.effort is not None:
+        parser.error(f"--effort is not accepted for {args.provider}")
+    if args.thinking is not None and args.provider != "anthropic":
+        parser.error(f"--thinking is not accepted for {args.provider}")
+    if args.provider == "anthropic":
+        from streamdecisionbench.adapters.anthropic_messages import EFFORTS
+
+        if args.effort is not None and args.effort not in EFFORTS:
+            parser.error(f"Anthropic effort must be one of {', '.join(EFFORTS)}")
+        if args.thinking == "disabled" and args.effort in {"xhigh", "max"}:
+            parser.error("Anthropic thinking cannot be disabled at xhigh or max effort")
+    if args.provider == "cloudflare" and args.model not in {"clef", "clef-flash"}:
+        parser.error("Cloudflare model must be clef or clef-flash")
+    if args.provider == "perplexity" and args.model != "pplx-decider-v1-27b":
+        parser.error("Perplexity Decisions model must be pplx-decider-v1-27b")
+    if args.provider == "fastino" and args.model != "fastino/GLiDE":
+        parser.error("Fastino decision model must be fastino/GLiDE")
+    if args.provider == "openai-decisions" and args.model != "gpt-6-luna":
+        parser.error("OpenAI Decisions model must be gpt-6-luna")
+    if args.provider == "gemini-decisions" and args.model != "gemini-decision-1":
+        parser.error("Gemini Decisions model must be gemini-decision-1")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("timeout must be positive and finite")
+    if args.max_attempts < 1:
+        parser.error("max-attempts must be at least one")
+    if not math.isfinite(args.retry_delay) or args.retry_delay < 0:
+        parser.error("retry-delay must be nonnegative and finite")
+    if args.tick_seconds is not None and (not math.isfinite(args.tick_seconds) or args.tick_seconds <= 0):
+        parser.error("tick-seconds must be positive and finite")
+    episodes, manifest = load_dataset(args.data)
+    families = args.families.split(",") if args.families else None
+    episode_ids = args.episodes.split(",") if args.episodes else None
+    try:
+        episodes = select_episodes(episodes, families=families, episode_ids=episode_ids)
+    except ValueError as error:
+        parser.error(str(error))
+    config = {"provider": args.provider, "model": args.model, "reasoning_effort": args.effort,
+              "protocol": RETRY_PROTOCOL, "workers": 16 if args.provider == "wity" else 32,
+              "episode_concurrency": 1, "request_timeout_s": args.timeout,
+              "max_attempts": args.max_attempts, "retry_delay_s": args.retry_delay,
+              "sdk_retries": 0, "custom_endpoint": bool(endpoint and os.environ.get(endpoint)),
+              "untimed": "one final successful response per state; failed transport attempts excluded from model timing"}
+    if args.tick_seconds is not None:
+        # States count time in ticks, so the requests are unchanged; only the release clock differs.
+        for episode in episodes:
+            episode["tick_seconds"] = args.tick_seconds
+        config["tick_seconds"] = args.tick_seconds
+    if families or episode_ids:
+        config["selection"] = {"families": families} if families else {"episodes": episode_ids}
+    if args.provider == "wity":
+        config["reasoning"] = args.reasoning or "auto"
+    if args.provider == "anthropic":
+        config["thinking"] = args.thinking or "adaptive"
+    if args.provider in {"openai-decisions", "gemini-decisions", "anthropic"}:
+        config["rate_limit_policy"] = "http429_5xx_retry_after_shared_cooldown_v1"
+    if args.provider in {"wity", "perplexity"}:
+        config["rate_limit_policy"] = "http429_retry_after_shared_cooldown_v1"
+    if args.provider == "fastino":
+        config["rate_limit_policy"] = "http425_429_503_retry_after_shared_cooldown_v1"
+        config["score_mapping"] = "expected_level_to_score_v1"
+    if openai:
+        from streamdecisionbench.adapters.llm import OpenAIAdapter
+
+        factory = lambda: OpenAIAdapter(model=args.model, effort=args.effort, timeout=args.timeout, max_retries=0)
+    elif args.provider == "openai-decisions":
+        from streamdecisionbench.adapters.openai_decisions import OpenAIDecisionsAdapter
+
+        factory = lambda: OpenAIDecisionsAdapter(model=args.model, timeout=args.timeout)
+    elif args.provider == "gemini-decisions":
+        from streamdecisionbench.adapters.gemini_decisions import GeminiDecisionsAdapter
+
+        factory = lambda: GeminiDecisionsAdapter(model=args.model, timeout=args.timeout)
+    elif args.provider == "anthropic":
+        from streamdecisionbench.adapters.anthropic_messages import AnthropicAdapter
+
+        factory = lambda: AnthropicAdapter(model=args.model, effort=args.effort, thinking=config["thinking"],
+                                           timeout=args.timeout)
+    elif args.provider == "typesafe":
+        from streamdecisionbench.adapters.remote import TypeSafeAdapter
+
+        factory = lambda: TypeSafeAdapter(model=args.model, timeout=args.timeout, max_retries=0)
+    elif args.provider == "wity":
+        from streamdecisionbench.adapters.wity import WityAdapter
+
+        factory = lambda: WityAdapter(model=args.model, reasoning=config["reasoning"], timeout=args.timeout)
+    elif args.provider == "perplexity":
+        from streamdecisionbench.adapters.perplexity import PerplexityAdapter
+
+        factory = lambda: PerplexityAdapter(model=args.model, timeout=args.timeout)
+    elif args.provider == "fastino":
+        from streamdecisionbench.adapters.fastino import FastinoAdapter
+
+        factory = lambda: FastinoAdapter(model=args.model, timeout=args.timeout)
+    else:
+        from streamdecisionbench.adapters.cloudflare import CloudflareAdapter
+
+        factory = lambda: CloudflareAdapter(model=args.model, timeout=args.timeout)
+    return episodes, manifest, factory, config
+
+
+def main() -> None:
+    parser = build_parser()
     args = parser.parse_args()
     if args.command == "build":
         manifest = build_dataset(args.data)
         print(json.dumps({"dataset_hash": manifest["dataset_hash"], "episodes": manifest["episodes"]}, indent=2))
     elif args.command == "run":
-        from streamdecisionbench.cli import load_dotenv
         from streamdecisionbench.lite.runtime import run_dataset
 
-        load_dotenv()
-        openai = args.provider == "openai"
-        if args.timeout is None:
-            args.timeout = {"wity": 60.0, "perplexity": 30.0, "fastino": 300.0}.get(args.provider, 20.0)
-        credentials = {"openai": ("OPENAI_API_KEY",), "openai-decisions": ("OPENAI_API_KEY",),
-                       "gemini-decisions": ("GEMINI_API_KEY",),
-                       "anthropic": ("ANTHROPIC_API_KEY",), "typesafe": ("TYPESAFE_API_KEY",),
-                       "wity": ("WITY_API_KEY",),
-                       "perplexity": ("PERPLEXITY_API_KEY",),
-                       "fastino": ("FASTINO_API_KEY",),
-                       "cloudflare": ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AUTH_TOKEN")}
-        for key in credentials[args.provider]:
-            if not os.environ.get(key):
-                parser.error(f"{key} is required")
-        endpoint = {"openai": "OPENAI_BASE_URL", "openai-decisions": "OPENAI_BASE_URL", "gemini-decisions": "GEMINI_BASE_URL",
-                    "anthropic": "ANTHROPIC_BASE_URL", "typesafe": "TYPESAFE_BASE_URL", "wity": "WITY_BASE_URL",
-                    "perplexity": "PERPLEXITY_BASE_URL", "fastino": "FASTINO_BASE_URL"}.get(args.provider)
-        if args.reasoning is not None and args.provider != "wity":
-            parser.error(f"--reasoning is not accepted for {args.provider}")
-        if args.provider == "wity" and args.model != "wity-1":
-            parser.error("Wity model must be wity-1; the API does not select models")
-        if args.provider not in {"openai", "anthropic"} and args.effort is not None:
-            parser.error(f"--effort is not accepted for {args.provider}")
-        if args.thinking is not None and args.provider != "anthropic":
-            parser.error(f"--thinking is not accepted for {args.provider}")
-        if args.provider == "anthropic":
-            from streamdecisionbench.adapters.anthropic_messages import EFFORTS
-
-            if args.effort is not None and args.effort not in EFFORTS:
-                parser.error(f"Anthropic effort must be one of {', '.join(EFFORTS)}")
-            if args.thinking == "disabled" and args.effort in {"xhigh", "max"}:
-                parser.error("Anthropic thinking cannot be disabled at xhigh or max effort")
-        if args.provider == "cloudflare" and args.model not in {"clef", "clef-flash"}:
-            parser.error("Cloudflare model must be clef or clef-flash")
-        if args.provider == "perplexity" and args.model != "pplx-decider-v1-27b":
-            parser.error("Perplexity Decisions model must be pplx-decider-v1-27b")
-        if args.provider == "fastino" and args.model != "fastino/GLiDE":
-            parser.error("Fastino decision model must be fastino/GLiDE")
-        if args.provider == "openai-decisions" and args.model != "gpt-6-luna":
-            parser.error("OpenAI Decisions model must be gpt-6-luna")
-        if args.provider == "gemini-decisions" and args.model != "gemini-decision-1":
-            parser.error("Gemini Decisions model must be gemini-decision-1")
-        if not math.isfinite(args.timeout) or args.timeout <= 0:
-            parser.error("timeout must be positive and finite")
-        if args.max_attempts < 1:
-            parser.error("max-attempts must be at least one")
-        if not math.isfinite(args.retry_delay) or args.retry_delay < 0:
-            parser.error("retry-delay must be nonnegative and finite")
-        episodes, manifest = load_dataset(args.data)
-        families = args.families.split(",") if args.families else None
-        episode_ids = args.episodes.split(",") if args.episodes else None
-        try:
-            episodes = select_episodes(episodes, families=families, episode_ids=episode_ids)
-        except ValueError as error:
-            parser.error(str(error))
-        config = {"provider": args.provider, "model": args.model, "reasoning_effort": args.effort,
-                  "protocol": RETRY_PROTOCOL, "workers": 16 if args.provider == "wity" else 32,
-                  "episode_concurrency": 1, "request_timeout_s": args.timeout,
-                  "max_attempts": args.max_attempts, "retry_delay_s": args.retry_delay,
-                  "sdk_retries": 0, "custom_endpoint": bool(endpoint and os.environ.get(endpoint)),
-                  "untimed": "one final successful response per state; failed transport attempts excluded from model timing"}
-        if families or episode_ids:
-            config["selection"] = {"families": families} if families else {"episodes": episode_ids}
-        if args.provider == "wity":
-            config["reasoning"] = args.reasoning or "auto"
-        if args.provider == "anthropic":
-            config["thinking"] = args.thinking or "adaptive"
-        if args.provider in {"openai-decisions", "gemini-decisions", "anthropic"}:
-            config["rate_limit_policy"] = "http429_5xx_retry_after_shared_cooldown_v1"
-        if args.provider in {"wity", "perplexity"}:
-            config["rate_limit_policy"] = "http429_retry_after_shared_cooldown_v1"
-        if args.provider == "fastino":
-            config["rate_limit_policy"] = "http425_429_503_retry_after_shared_cooldown_v1"
-            config["score_mapping"] = "expected_level_to_score_v1"
-        if openai:
-            from streamdecisionbench.adapters.llm import OpenAIAdapter
-
-            factory = lambda: OpenAIAdapter(model=args.model, effort=args.effort, timeout=args.timeout, max_retries=0)
-        elif args.provider == "openai-decisions":
-            from streamdecisionbench.adapters.openai_decisions import OpenAIDecisionsAdapter
-
-            factory = lambda: OpenAIDecisionsAdapter(model=args.model, timeout=args.timeout)
-        elif args.provider == "gemini-decisions":
-            from streamdecisionbench.adapters.gemini_decisions import GeminiDecisionsAdapter
-
-            factory = lambda: GeminiDecisionsAdapter(model=args.model, timeout=args.timeout)
-        elif args.provider == "anthropic":
-            from streamdecisionbench.adapters.anthropic_messages import AnthropicAdapter
-
-            factory = lambda: AnthropicAdapter(model=args.model, effort=args.effort, thinking=config["thinking"],
-                                               timeout=args.timeout)
-        elif args.provider == "typesafe":
-            from streamdecisionbench.adapters.remote import TypeSafeAdapter
-
-            factory = lambda: TypeSafeAdapter(model=args.model, timeout=args.timeout, max_retries=0)
-        elif args.provider == "wity":
-            from streamdecisionbench.adapters.wity import WityAdapter
-
-            factory = lambda: WityAdapter(model=args.model, reasoning=config["reasoning"], timeout=args.timeout)
-        elif args.provider == "perplexity":
-            from streamdecisionbench.adapters.perplexity import PerplexityAdapter
-
-            factory = lambda: PerplexityAdapter(model=args.model, timeout=args.timeout)
-        elif args.provider == "fastino":
-            from streamdecisionbench.adapters.fastino import FastinoAdapter
-
-            factory = lambda: FastinoAdapter(model=args.model, timeout=args.timeout)
-        else:
-            from streamdecisionbench.adapters.cloudflare import CloudflareAdapter
-
-            factory = lambda: CloudflareAdapter(model=args.model, timeout=args.timeout)
+        episodes, manifest, factory, config = prepare_run(parser, args)
         result = run_dataset(episodes, manifest, factory, args.out, config)
         print(json.dumps({k: v for k, v in result.items() if k != "per_episode"}, indent=2))
     elif args.command == "merge":
