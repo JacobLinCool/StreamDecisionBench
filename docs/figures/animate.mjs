@@ -8,7 +8,7 @@ import {Resvg} from '@resvg/resvg-js';
 import {fileURLToPath} from 'node:url';
 import {dirname, extname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
-import {names, colors} from './identity.mjs';
+import {figureName, colors} from './identity.mjs';
 
 const metrics = {
   'in-force': {field: 'log_auc_pct', label: 'In-force accuracy', footer: 'Log-AUC · higher is better'},
@@ -24,14 +24,14 @@ export function animationData(data, setting, seconds, metric = 'in-force') {
   if (!Array.isArray(data.series) || !data.series.length) throw new Error('No published settings');
   const ids = new Set();
   const rows = data.series.map((row, index) => {
-    if (ids.has(row.id) || !(row.id in names) || !(row.id in colors) ||
+    if (ids.has(row.id) ||
         !Number.isFinite(row.log_auc_pct) || row.log_auc_pct < 0 || row.log_auc_pct > 100 ||
         !Number.isFinite(row.untimed_pct) || row.untimed_pct < 0 || row.untimed_pct > 100 || !Number.isInteger(row.passes) || row.passes < 1 ||
         (index && row.log_auc_pct > data.series[index - 1].log_auc_pct)) {
       throw new Error(`Invalid published leaderboard row: ${row.id}`);
     }
     ids.add(row.id);
-    return {id: row.id, name: names[row.id], color: colors[row.id],
+    return {id: row.id, name: figureName(row), color: colors[row.id],
       score: row[selectedMetric.field]};
   }).sort((a, b) => b.score - a.score).map((row, index) => ({...row, rank: index + 1}));
   const featured = rows.find(row => row.id === setting);

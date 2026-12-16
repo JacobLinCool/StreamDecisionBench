@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {animationData, renderFrame} from './animate.mjs';
 
-const row = (id, score) => ({id, log_auc_pct: score, log_auc_sd_pct: .27,
+const row = (id, score) => ({id, label: id, log_auc_pct: score, log_auc_sd_pct: .27,
   untimed_pct: 70, passes: 3, deployment: 'hosted'});
 const data = {benchmark: 'StreamDecisionBench', series: [row('Perplexity', 63.37), row('Jev', 58.5)]};
 
@@ -27,6 +27,15 @@ test('another registered setting enters at its measured rank', () => {
   const payload = animationData(data, 'Jev', 5);
   assert.equal(payload.featured.rank, 2);
   assert.equal(payload.previous[0].rank, 1);
+});
+
+test('OpenAI entries retain the published version and setting', () => {
+  const published = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
+  for (const setting of published.series.filter(row => row.label.startsWith('GPT-'))) {
+    assert.equal(animationData(published, setting.id, 6).featured.name, setting.label);
+  }
+  const missing = {...row('Astra', 50), label: ''};
+  assert.throws(() => animationData({series: [missing]}, 'Astra', 6), /leaderboard label/);
 });
 
 test('invalid duration, missing setting and reordered scores are rejected', () => {

@@ -1110,7 +1110,7 @@
     },
     {
       "id": "TerraNone",
-      "label": "Terra none",
+      "label": "GPT-5.6 Terra \u00b7 none",
       "deployment": "hosted",
       "passes": 3,
       "latency_s": {
@@ -1290,7 +1290,7 @@
     },
     {
       "id": "Terra",
-      "label": "Terra low",
+      "label": "GPT-5.6 Terra \u00b7 low",
       "deployment": "hosted",
       "passes": 3,
       "latency_s": {
@@ -1470,7 +1470,7 @@
     },
     {
       "id": "Astra",
-      "label": "Astra low",
+      "label": "GPT-6 Astra \u00b7 low",
       "deployment": "hosted",
       "passes": 3,
       "latency_s": {
@@ -1830,7 +1830,7 @@
     },
     {
       "id": "Luna",
-      "label": "Luna low",
+      "label": "GPT-5.6 Luna \u00b7 low",
       "deployment": "hosted",
       "passes": 3,
       "latency_s": {
@@ -2550,7 +2550,7 @@
     },
     {
       "id": "LunaDecisions",
-      "label": "GPT-6-Luna (Decisions API)",
+      "label": "GPT-6 Luna \u00b7 Decisions API",
       "deployment": "hosted",
       "passes": 3,
       "latency_s": {
@@ -2910,7 +2910,7 @@
     },
     {
       "id": "LunaNone",
-      "label": "Luna none",
+      "label": "GPT-5.6 Luna \u00b7 none",
       "deployment": "hosted",
       "passes": 3,
       "latency_s": {
@@ -11134,18 +11134,18 @@
   },
   "summary": {
     "path": "docs/research/openweight-hybrids/analysis.json",
-    "sha256": "c570fb3637d58172afbb0e56b82f4872a4aaebbb227db4de33d77a9280e5442a"
+    "sha256": "e890c4c891d2afe4c85ca0393869376e7754b7d4623fb74fab08aeff46a9e678"
   },
   "hosted_summary": {
     "path": "docs/lite/results/hosted-api-repeats-20261003/analysis.json",
-    "sha256": "13d825f92079fd380d2b2fab4ea8361f73bc3027c5bb946deafed98c23356a5b"
+    "sha256": "eeb6d3afbc521a7615515e80068ef27aec63dca3def0321132aba57bde043851"
   },
   "sources_sha256": {
     "docs/figures/prepare.py": "8ebeb2d2603f68030ab9d2403b7b32033de608e3a38b569955a19d946785ab67",
-    "paper/analysis/leaderboard_models.py": "0c361ea7961af529c03ba7580eec184aca8a552adc7824e5e6058d47c127ed64",
+    "paper/analysis/leaderboard_models.py": "8d14355e4cd88ed5942489fc644e4e4253043af10c6583e4ce4f153e09570816",
     "paper/analysis/lite_openweight.py": "dc35c7d44af809a99e744554d964c029087458281d89b5e4575a01876f8f2ccf",
     "paper/analysis/trajectory_replay.py": "eb076eeb4c344987022ea782e6836659c5bf7aa34a97b572c85c86534407ee31",
     "paper/analysis/evaluation_policy.json": "80dd3f83ef7205664e0509c99c6466a45bf887eadc97f7c371d0f4e0c0301616",
-    "paper/analysis/lite_hosted.py": "109aeb5cdb4ce8ef939243a612efd45a9cff8b3c4d4291fd6418449c9c9b54a8"
+    "paper/analysis/lite_hosted.py": "abb9e23c5e0b005c74c35fbc6285a38c032645325cdf4e0044356295863af228"
   }
 }

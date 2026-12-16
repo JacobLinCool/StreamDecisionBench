@@ -80,3 +80,15 @@ HOSTED_PASSES["SubQSnap"] = tuple(
     ("subq-snap-1-3-20261212" + (f"/pass{index}" if index > 1 else ""),
      f"lite-v1-subq-snap-1-3-20261212-pass{index}-retry-v1")
     for index in range(1, 4))
+
+# The public leaderboard includes two generations of Luna. Keep the short
+# column names in the manuscript and the original per-pass reports unchanged.
+LEADERBOARD_LABELS = {
+    **HOSTED_LABELS,
+    "Astra": "GPT-6 Astra · low",
+    "Terra": "GPT-5.6 Terra · low",
+    "TerraNone": "GPT-5.6 Terra · none",
+    "Luna": "GPT-5.6 Luna · low",
+    "LunaNone": "GPT-5.6 Luna · none",
+    "LunaDecisions": "GPT-6 Luna · Decisions API",
+}

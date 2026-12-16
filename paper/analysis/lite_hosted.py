@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import statistics
 
-from leaderboard_models import HOSTED_LABELS, HOSTED_PASSES, HOSTED_REPEAT_COHORT
+from leaderboard_models import HOSTED_LABELS, HOSTED_PASSES, HOSTED_REPEAT_COHORT, LEADERBOARD_LABELS
 from lite_numbers import FAMILIES, POLICY
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +19,7 @@ def aggregate_passes(name: str, model: str, records: list[dict]) -> dict:
                          for key in records[0]["primary"]["by_family"][family]}
                 for _, family in FAMILIES}
     aucs = [r["primary"]["overall"]["accuracy"] for r in records]
-    return {"label": HOSTED_LABELS[name], "model": model,
+    return {"label": LEADERBOARD_LABELS[name], "model": model,
         "report": f"{HOSTED_REPEAT_COHORT}/README.md", "passes": records,
         "accuracy": statistics.mean(aucs), "auc_sample_sd": statistics.stdev(aucs) if len(aucs) > 1 else None,
         "untimed": statistics.mean(r["untimed"] for r in records), "by_family": families,

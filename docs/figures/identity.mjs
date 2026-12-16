@@ -1,26 +1,23 @@
 /** Shared visual identity for leaderboard figures and animations. */
-export const names = {
+// Most settings use the published leaderboard label verbatim.
+const figureLabels = {
   Perplexity: 'Perplexity Decider 27B',
-  Glide: 'GLiDE (Fastino)',
-  LunaDecisions: 'GPT-6-Luna · Decisions API',
   GeminiDecision: 'Gemini Decision 1',
   GeminiDecision2: 'Gemini Decision 2',
-  SubQSnap: 'SubQ Snap 1.3',
   HaikuLow: 'Claude Haiku 5.5 · low', HaikuNoThink: 'Claude Haiku 5.5 · thinking off',
-  Jev: 'Jev', TerraNone: 'GPT-5.6-Terra · none', Terra: 'GPT-5.6-Terra · low',
-  Luna: 'GPT-5.6-Luna · low', Astra: 'GPT-6-Astra · low', LunaNone: 'GPT-5.6-Luna · none',
-  Clef: 'Cloudflare Clef', ClefFlash: 'Cloudflare Clef Flash', WityAuto: 'Wity-1 (auto)', WityOff: 'Wity-1 (off)',
-  Winnow12B: 'Winnow-12B', WinnowE4B: 'Winnow-E4B',
-  DecisionKai: 'Decision 2.0 Kai-0.6B',
-  DecisionEos: 'Decision 2.0 Eos-0.8B',
-  DecisionSol: 'Decision 2.0 Sol-2B',
-  DecisionNox: 'Decision 2.0 Nox-4B',
-  DecisionLux: 'Decision 2.0 Lux-9B',
-  DecisionVega: 'Decision 2.0 Vega-27B',
-  DJev: 'DJev / DiffusionGemma', Kev: 'Kev-4B', KevNine: 'Kev-9B', KevTwentySeven: 'Kev-27B', QwenLogits: 'Qwen3.5-4B · direct logits',
-  Nimble: 'Bespoke Nimble-9B', LayaTyped: 'Laya · typed decisions',
+  Clef: 'Cloudflare Clef', ClefFlash: 'Cloudflare Clef Flash',
+  QwenLogits: 'Qwen3.5-4B · direct logits',
+  LayaTyped: 'Laya · typed decisions',
   LayaEnglish: 'Laya · English', LayaMultilingual: 'Laya · multilingual',
 };
+
+export function figureName({id, label}) {
+  if (!Object.hasOwn(colors, id) || typeof label !== 'string' || !label.trim()) {
+    throw new Error(`Missing visual identity or leaderboard label: ${id}`);
+  }
+  return Object.hasOwn(figureLabels, id) ? figureLabels[id] : label;
+}
+
 export const colors = {
   Perplexity: '#0E7490',
   Glide: '#059669',

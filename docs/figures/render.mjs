@@ -14,19 +14,19 @@ const GRID = '#E8EDF4';
 const WIDTH = 1240;
 const HEIGHT = Math.max(950, 340 + data.series.length * 36);
 
-import {names, colors} from "./identity.mjs";
+import {figureName, colors} from "./identity.mjs";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const ids = new Set(data.series.map(row => row.id));
+const names = new Map(data.series.map(row => [row.id, figureName(row)]));
 const hostedCount = data.series.filter(row => row.deployment === 'hosted').length;
 const localCount = data.series.filter(row => row.deployment === 'self-hosted').length;
-assert(ids.size === data.series.length && ids.size === Object.keys(data.provenance).length
-  && Object.keys(data.provenance).every(id => ids.has(id)),
+assert(names.size === data.series.length && names.size === Object.keys(data.provenance).length
+  && Object.keys(data.provenance).every(id => names.has(id)),
   'Every verified setting must be rendered exactly once');
-assert(hostedCount > 0 && localCount > 0 && hostedCount + localCount === ids.size,
+assert(hostedCount > 0 && localCount > 0 && hostedCount + localCount === names.size,
   'Every setting must have a known deployment');
 assert(data.intervals_s[0] === 0.5 && data.intervals_s.at(-1) === 8, 'Interval range must be 0.5–8 s');
 for (const [path, expected] of Object.entries(data.sources_sha256)) {
@@ -38,7 +38,6 @@ assert(createHash('sha256').update(readFileSync(new URL(data.summary.path, root)
 assert(createHash('sha256').update(readFileSync(new URL(data.hosted_summary.path, root))).digest('hex')
   === data.hosted_summary.sha256, 'The hosted repeat analysis changed; rerun prepare.py');
 for (const row of data.series) {
-  assert(row.id in names && row.id in colors, `Missing visual identity: ${row.id}`);
   assert(Number.isFinite(row.log_auc_pct) && row.log_auc_pct >= 0 && row.log_auc_pct <= 100,
     `Invalid log-AUC: ${row.id}`);
   assert(row.accuracy_pct.length === data.intervals_s.length
@@ -89,7 +88,7 @@ function leaderboard() {
       formatter: (id, index) => {
         const row = data.series[index];
         const tag = row.deployment === 'hosted' ? 'api' : 'ow';
-        return `{rank|${String(index + 1).padStart(2, '0')}}  {model|${names[id]}}  {${tag}|${tag === 'api' ? 'API' : 'OW'}}`;
+        return `{rank|${String(index + 1).padStart(2, '0')}}  {model|${names.get(id)}}  {${tag}|${tag === 'api' ? 'API' : 'OW'}}`;
       },
       rich: {
         rank: { width: 22, color: '#91A0B1', fontSize: 14, align: 'left' },
@@ -156,7 +155,7 @@ function intervalCurves() {
     data: data.series.filter(row => row.deployment === deployment).map(row => row.id),
     orient: 'vertical', left: 894, top, itemGap: 18, itemWidth: 27, itemHeight: 9,
     textStyle: { color: INK, fontSize: 15, fontFamily: FONT },
-    formatter: id => names[id], selectedMode: false,
+    formatter: id => names.get(id), selectedMode: false,
   }));
   return option;
 }
@@ -169,7 +168,7 @@ function save(name, option, description) {
     svg = svg.replace(/<svg\b/, '<svg role="img" aria-labelledby="chart-title chart-description"')
       .replace(/(<svg\b[^>]*>)/,
         `$1\n<title id="chart-title">StreamDecisionBench — ${description}</title>\n`
-        + `<desc id="chart-description">${ids.size} single-model settings, ${hostedCount} cloud APIs and ${localCount} self-hosted open-weight settings. `
+        + `<desc id="chart-description">${names.size} single-model settings, ${hostedCount} cloud APIs and ${localCount} self-hosted open-weight settings. `
         + 'Normalized log-AUC over update intervals of 0.5–8 seconds; one pass for each Wity mode and three for all other settings.</desc>');
     assert(!svg.includes('NaN'), `${name}: invalid SVG geometry`);
     writeFileSync(new URL(name, directory), svg + '\n');

@@ -56,6 +56,24 @@ def test_site_preserves_every_setting_and_exact_cloudflare_measurements(tmp_path
     assert json.loads((tmp_path / "data.json").read_text()) == data
 
 
+def test_openai_leaderboard_labels_match_every_recorded_pass(tmp_path):
+    settings = {s["id"]: s for s in site_build.build(tmp_path)["settings"]}
+    hosted = load_hosted_summary()["hosted"]
+    openai = {k: v for k, v in hosted.items() if v["model"].startswith("gpt-")}
+    assert set(openai) == {"Astra", "Luna", "LunaNone", "LunaDecisions", "Terra", "TerraNone"}
+    for name, result in openai.items():
+        label = settings[name]["label"]
+        assert label == result["label"]
+        for record in result["passes"]:
+            run = ROOT / record["provenance"]["run"] / "run.json"
+            config = json.loads(run.read_text())["config"]
+            model = config["model"]
+            assert record["served_models"] == [model]
+            prefix, version, family = model.split("-")
+            setting = "Decisions API" if config["provider"] == "openai-decisions" else config["reasoning_effort"]
+            assert label == f"{prefix.upper()}-{version} {family.title()} · {setting}"
+
+
 def test_public_extension_keeps_manuscript_setting_count(tmp_path, monkeypatch):
     summary = json.loads(figure_data.SUMMARY.read_text())
     paper_names = {name for name, _, _ in MODELS}

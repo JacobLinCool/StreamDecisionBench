@@ -43,16 +43,16 @@ Latency includes the remote service and internet round trip from the benchmark c
 | Gemini Decision 1 (Decisions API) | `gemini-decision-1` | 3 | 63.73 ± 0.46 | 72.71 | 0.533 |
 | Perplexity Decider v1 27B | `pplx-decider-v1-27b` | 3 | 63.37 ± 0.27 | 70.00 | 0.379 |
 | Jev | `jev-latest` | 3 | 58.50 ± 1.10 | 62.36 | 0.232 |
-| Terra none | `gpt-5.6-terra` | 3 | 55.46 ± 1.29 | 81.88 | 1.360 |
-| Terra low | `gpt-5.6-terra` | 3 | 52.06 ± 3.48 | 95.76 | 2.134 |
-| Astra low | `gpt-6-astra` | 3 | 49.51 ± 4.44 | 99.86 | 2.353 |
+| GPT-5.6 Terra · none | `gpt-5.6-terra` | 3 | 55.46 ± 1.29 | 81.88 | 1.360 |
+| GPT-5.6 Terra · low | `gpt-5.6-terra` | 3 | 52.06 ± 3.48 | 95.76 | 2.134 |
+| GPT-6 Astra · low | `gpt-6-astra` | 3 | 49.51 ± 4.44 | 99.86 | 2.353 |
 | SubQ Snap 1.3 | `subq-snap-1.3` | 3 | 46.16 ± 0.78 | 71.67 | 1.656 |
-| Luna low | `gpt-5.6-luna` | 3 | 45.45 ± 0.70 | 89.93 | 2.443 |
+| GPT-5.6 Luna · low | `gpt-5.6-luna` | 3 | 45.45 ± 0.70 | 89.93 | 2.443 |
 | GLiDE (Fastino) | `fastino/GLiDE` | 3 | 39.43 ± 2.11 | 80.49 | 5.546 |
 | Claude Haiku 5.5 low | `claude-haiku-5-5` | 3 | 36.56 ± 0.09 | 95.35 | 3.660 |
-| GPT-6-Luna (Decisions API) | `gpt-6-luna` | 3 | 32.39 ± 0.70 | 36.04 | 0.344 |
+| GPT-6 Luna · Decisions API | `gpt-6-luna` | 3 | 32.39 ± 0.70 | 36.04 | 0.344 |
 | Clef | `clef` | 3 | 31.39 ± 0.41 | 38.96 | 0.885 |
-| Luna none | `gpt-5.6-luna` | 3 | 30.87 ± 1.12 | 43.54 | 1.312 |
+| GPT-5.6 Luna · none | `gpt-5.6-luna` | 3 | 30.87 ± 1.12 | 43.54 | 1.312 |
 | Clef Flash | `clef-flash` | 3 | 19.89 ± 0.19 | 21.67 | 0.437 |
 | Claude Haiku 5.5 thinking off | `claude-haiku-5-5` | 3 | 19.38 ± 1.09 | 25.56 | 1.439 |
 | Wity-1 (off) | `wity-1` | 1 | 8.61 (one pass) | 10.21 | 1.291 |

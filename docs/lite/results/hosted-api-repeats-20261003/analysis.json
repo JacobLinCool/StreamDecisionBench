@@ -56,7 +56,7 @@
   },
   "hosted": {
     "Luna": {
-      "label": "Luna low",
+      "label": "GPT-5.6 Luna \u00b7 low",
       "model": "gpt-5.6-luna",
       "report": "hosted-api-repeats-20261003/README.md",
       "passes": [
@@ -4739,7 +4739,7 @@
       }
     },
     "LunaNone": {
-      "label": "Luna none",
+      "label": "GPT-5.6 Luna \u00b7 none",
       "model": "gpt-5.6-luna",
       "report": "hosted-api-repeats-20261003/README.md",
       "passes": [
@@ -9422,7 +9422,7 @@
       }
     },
     "Terra": {
-      "label": "Terra low",
+      "label": "GPT-5.6 Terra \u00b7 low",
       "model": "gpt-5.6-terra",
       "report": "hosted-api-repeats-20261003/README.md",
       "passes": [
@@ -14105,7 +14105,7 @@
       }
     },
     "TerraNone": {
-      "label": "Terra none",
+      "label": "GPT-5.6 Terra \u00b7 none",
       "model": "gpt-5.6-terra",
       "report": "hosted-api-repeats-20261003/README.md",
       "passes": [
@@ -18788,7 +18788,7 @@
       }
     },
     "Astra": {
-      "label": "Astra low",
+      "label": "GPT-6 Astra \u00b7 low",
       "model": "gpt-6-astra",
       "report": "hosted-api-repeats-20261003/README.md",
       "passes": [
@@ -51388,7 +51388,7 @@
       }
     },
     "LunaDecisions": {
-      "label": "GPT-6-Luna (Decisions API)",
+      "label": "GPT-6 Luna \u00b7 Decisions API",
       "model": "gpt-6-luna",
       "report": "hosted-api-repeats-20261003/README.md",
       "passes": [
@@ -79502,8 +79502,8 @@
   },
   "aggregation": "equal mean of per-pass metrics; mean of within-pass latency quantiles; sample SD across passes",
   "sources_sha256": {
-    "paper/analysis/lite_hosted.py": "109aeb5cdb4ce8ef939243a612efd45a9cff8b3c4d4291fd6418449c9c9b54a8",
-    "paper/analysis/leaderboard_models.py": "0c361ea7961af529c03ba7580eec184aca8a552adc7824e5e6058d47c127ed64",
+    "paper/analysis/lite_hosted.py": "abb9e23c5e0b005c74c35fbc6285a38c032645325cdf4e0044356295863af228",
+    "paper/analysis/leaderboard_models.py": "8d14355e4cd88ed5942489fc644e4e4253043af10c6583e4ce4f153e09570816",
     "paper/analysis/evaluation_policy.json": "80dd3f83ef7205664e0509c99c6466a45bf887eadc97f7c371d0f4e0c0301616",
     "paper/analysis/lite_openweight.py": "dc35c7d44af809a99e744554d964c029087458281d89b5e4575a01876f8f2ccf",
     "paper/analysis/lite_trajectory_value.py": "272f9f38169f679cd076e2ffcc759ec5154914d1cbd85f116eeb6b072965c679",

@@ -12,16 +12,16 @@ The domain spans update rates four times faster and slower than the recording ca
 | Gemini Decision 1 (Decisions API) | 3 | 47.87% | 64.91% | 77.05% | 65.11% | 63.73% ± 0.46 | 72.71% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Perplexity Decider v1 27B | 3 | 47.22% | 66.75% | 79.94% | 59.58% | 63.37% ± 0.27 | 70.00% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Jev | 3 | 38.80% | 61.16% | 67.84% | 66.21% | 58.50% ± 1.10 | 62.36% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
-| Terra none | 3 | 50.02% | 50.36% | 59.50% | 61.98% | 55.46% ± 1.29 | 81.88% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
-| Terra low | 3 | 51.92% | 49.34% | 54.56% | 52.40% | 52.06% ± 3.48 | 95.76% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
-| Astra low | 3 | 49.80% | 49.09% | 46.96% | 52.18% | 49.51% ± 4.44 | 99.86% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| GPT-5.6 Terra · none | 3 | 50.02% | 50.36% | 59.50% | 61.98% | 55.46% ± 1.29 | 81.88% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| GPT-5.6 Terra · low | 3 | 51.92% | 49.34% | 54.56% | 52.40% | 52.06% ± 3.48 | 95.76% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| GPT-6 Astra · low | 3 | 49.80% | 49.09% | 46.96% | 52.18% | 49.51% ± 4.44 | 99.86% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | SubQ Snap 1.3 | 3 | 53.73% | 27.62% | 48.38% | 54.93% | 46.16% ± 0.78 | 71.67% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
-| Luna low | 3 | 48.03% | 44.04% | 44.40% | 45.33% | 45.45% ± 0.70 | 89.93% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| GPT-5.6 Luna · low | 3 | 48.03% | 44.04% | 44.40% | 45.33% | 45.45% ± 0.70 | 89.93% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | GLiDE (Fastino) | 3 | 31.76% | 35.12% | 41.11% | 49.72% | 39.43% ± 2.11 | 80.49% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Claude Haiku 5.5 low | 3 | 37.45% | 32.26% | 39.93% | 36.61% | 36.56% ± 0.09 | 95.35% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
-| GPT-6-Luna (Decisions API) | 3 | 21.27% | 20.39% | 54.84% | 33.06% | 32.39% ± 0.70 | 36.04% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| GPT-6 Luna · Decisions API | 3 | 21.27% | 20.39% | 54.84% | 33.06% | 32.39% ± 0.70 | 36.04% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Clef | 3 | 35.22% | 13.60% | 59.25% | 17.48% | 31.39% ± 0.41 | 38.96% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
-| Luna none | 3 | 13.16% | 19.62% | 44.04% | 46.65% | 30.87% ± 1.12 | 43.54% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| GPT-5.6 Luna · none | 3 | 13.16% | 19.62% | 44.04% | 46.65% | 30.87% ± 1.12 | 43.54% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Clef Flash | 3 | 13.27% | 23.71% | 28.67% | 13.90% | 19.89% ± 0.19 | 21.67% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Claude Haiku 5.5 thinking off | 3 | 12.66% | 11.67% | 30.61% | 22.58% | 19.38% ± 1.09 | 25.56% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Wity-1 (off) | 1 | 0.00% | 3.01% | 22.59% | 8.85% | 8.61% (one pass) | 10.21% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
