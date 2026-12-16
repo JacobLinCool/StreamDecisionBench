@@ -8,13 +8,17 @@ The domain spans update rates four times faster and slower than the recording ca
 
 | Setting | Passes | IDE | Assembly | Support | Presenter | Mean log-AUC ± SD | Mean untimed | Report |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| Liquid d1.3 Ultra (OpenRouter) | 3 | 77.58% | 77.40% | 86.38% | 85.29% | 81.66% ± 0.59 | 92.50% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Gemini Decision 2 (Decisions API) | 3 | 82.09% | 77.57% | 82.35% | 80.83% | 80.71% ± 0.89 | 97.08% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| Liquid d1.3 (OpenRouter) | 3 | 81.54% | 71.10% | 84.68% | 74.31% | 77.90% ± 0.81 | 89.79% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Gemini Decision 1 (Decisions API) | 3 | 47.87% | 64.91% | 77.05% | 65.11% | 63.73% ± 0.46 | 72.71% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Perplexity Decider v1 27B | 3 | 47.22% | 66.75% | 79.94% | 59.58% | 63.37% ± 0.27 | 70.00% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | Jev | 3 | 38.80% | 61.16% | 67.84% | 66.21% | 58.50% ± 1.10 | 62.36% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | GPT-5.6 Terra · none | 3 | 50.02% | 50.36% | 59.50% | 61.98% | 55.46% ± 1.29 | 81.88% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| Nemotron 3.5 Decision 8B (OpenRouter) | 3 | 57.93% | 50.63% | 52.35% | 53.20% | 53.52% ± 3.52 | 60.42% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | GPT-5.6 Terra · low | 3 | 51.92% | 49.34% | 54.56% | 52.40% | 52.06% ± 3.48 | 95.76% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | GPT-6 Astra · low | 3 | 49.80% | 49.09% | 46.96% | 52.18% | 49.51% ± 4.44 | 99.86% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
+| Microsoft Decision 1.1 (OpenRouter) | 3 | 26.35% | 64.65% | 35.39% | 66.36% | 48.19% ± 0.24 | 52.92% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | SubQ Snap 1.3 | 3 | 53.73% | 27.62% | 48.38% | 54.93% | 46.16% ± 0.78 | 71.67% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | GPT-5.6 Luna · low | 3 | 48.03% | 44.04% | 44.40% | 45.33% | 45.45% ± 0.70 | 89.93% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
 | GLiDE (Fastino) | 3 | 31.76% | 35.12% | 41.11% | 49.72% | 39.43% ± 2.11 | 80.49% | [repeat reports](../hosted-api-repeats-20261003/README.md) |
@@ -51,7 +55,7 @@ The domain spans update rates four times faster and slower than the recording ca
 
 Wity auto/off each have one pass with 16 workers and Retry-After recovery. All other hosted scores average three passes, each over all 480 states with 32 workers. SD is the sample standard deviation across passes in percentage points and is unavailable for a single pass. The original Luna, Terra and Jev passes combine disjoint six-scenario and presenter sessions.
 
-GLiDE, GPT-6-Luna through the Decisions API, SubQ Snap 1.3 and Claude Haiku 5.5 with thinking off completed three passes without failed attempts. Claude Haiku 5.5 low recovered from one timeout. Clef Flash's original pass retains its two recovered timeout attempts. Both Gemini Decision models recovered from all HTTP 429 responses. The retry budget allowed ten attempts per request in the second pass of Decision 1 and in all three passes of Decision 2.
+GLiDE, GPT-6-Luna through the Decisions API, SubQ Snap 1.3 and Claude Haiku 5.5 with thinking off completed three passes without failed attempts. Claude Haiku 5.5 low recovered from one timeout. Clef Flash's original pass retains its two recovered timeout attempts. Both Gemini Decision models recovered from all HTTP 429 responses. The retry budget allowed ten attempts per request in the second pass of Decision 1 and in all three passes of Decision 2. The four OpenRouter Decisions models completed three passes each; Liquid d1.3 Ultra recovered from 15 HTTP 429 responses, and Nemotron 3.5 Decision 8B allowed ten attempts per request.
 
 The self-hosted table shows the referenced individual recordings; the public leaderboard averages their three passes. No model query is made by this analysis.
 

@@ -416,3 +416,22 @@ _site/
 !/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/run.json
 !/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/episodes.json
 !/runs/lite-v1-subq-snap-1-3-20261212-pass[123]-retry-v1/events.jsonl
+
+# OpenRouter Decisions API (Liquid d1.3 Ultra, Liquid d1.3, Nemotron 3.5 Decision 8B, Microsoft Decision 1.1):
+# keep only the three immutable recording inputs.
+/runs/lite-v1-liquid-d1-3-ultra-20261217-pass[123]-retry-v1/*
+!/runs/lite-v1-liquid-d1-3-ultra-20261217-pass[123]-retry-v1/run.json
+!/runs/lite-v1-liquid-d1-3-ultra-20261217-pass[123]-retry-v1/episodes.json
+!/runs/lite-v1-liquid-d1-3-ultra-20261217-pass[123]-retry-v1/events.jsonl
+/runs/lite-v1-liquid-d1-3-20261217-pass[123]-retry-v1/*
+!/runs/lite-v1-liquid-d1-3-20261217-pass[123]-retry-v1/run.json
+!/runs/lite-v1-liquid-d1-3-20261217-pass[123]-retry-v1/episodes.json
+!/runs/lite-v1-liquid-d1-3-20261217-pass[123]-retry-v1/events.jsonl
+/runs/lite-v1-nemotron-3-5-decision-8b-20261217-pass[123]-retry-v1/*
+!/runs/lite-v1-nemotron-3-5-decision-8b-20261217-pass[123]-retry-v1/run.json
+!/runs/lite-v1-nemotron-3-5-decision-8b-20261217-pass[123]-retry-v1/episodes.json
+!/runs/lite-v1-nemotron-3-5-decision-8b-20261217-pass[123]-retry-v1/events.jsonl
+/runs/lite-v1-microsoft-decision-1-1-20261217-pass[123]-retry-v1/*
+!/runs/lite-v1-microsoft-decision-1-1-20261217-pass[123]-retry-v1/run.json
+!/runs/lite-v1-microsoft-decision-1-1-20261217-pass[123]-retry-v1/episodes.json
+!/runs/lite-v1-microsoft-decision-1-1-20261217-pass[123]-retry-v1/events.jsonl

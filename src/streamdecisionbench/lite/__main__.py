@@ -148,7 +148,7 @@ def build_parser() -> argparse.ArgumentParser:
     run = commands.add_parser("run")
     run.add_argument("--data", type=Path, required=True)
     run.add_argument("--out", type=Path, required=True)
-    run.add_argument("--provider", choices=("openai", "openai-decisions", "gemini-decisions", "anthropic", "typesafe", "cloudflare", "wity", "perplexity", "fastino", "subq"), default="openai")
+    run.add_argument("--provider", choices=("openai", "openai-decisions", "gemini-decisions", "anthropic", "typesafe", "cloudflare", "wity", "perplexity", "fastino", "subq", "openrouter-decisions"), default="openai")
     run.add_argument("--model", required=True)
     run.add_argument("--effort", help="reasoning effort for openai (e.g. none, low) or anthropic (low, medium, high, xhigh, max); omit it for the model's default or an endpoint without reasoning effort; only accepted for openai and anthropic")
     run.add_argument("--thinking", choices=("adaptive", "disabled"), help="Claude thinking mode (default: adaptive); disabled needs effort high or lower; only accepted for anthropic")
@@ -188,6 +188,7 @@ def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tu
                    "perplexity": ("PERPLEXITY_API_KEY",),
                    "fastino": ("FASTINO_API_KEY",),
                    "subq": ("SUBQ_API_KEY",),
+                   "openrouter-decisions": ("OPENROUTER_API_KEY",),
                    "cloudflare": ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AUTH_TOKEN")}
     for key in credentials[args.provider]:
         if not os.environ.get(key):
@@ -195,7 +196,7 @@ def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tu
     endpoint = {"openai": "OPENAI_BASE_URL", "openai-decisions": "OPENAI_BASE_URL", "gemini-decisions": "GEMINI_BASE_URL",
                 "anthropic": "ANTHROPIC_BASE_URL", "typesafe": "TYPESAFE_BASE_URL", "wity": "WITY_BASE_URL",
                 "perplexity": "PERPLEXITY_BASE_URL", "fastino": "FASTINO_BASE_URL",
-                "subq": "SUBQ_BASE_URL"}.get(args.provider)
+                "subq": "SUBQ_BASE_URL", "openrouter-decisions": "OPENROUTER_BASE_URL"}.get(args.provider)
     if args.reasoning is not None and args.provider != "wity":
         parser.error(f"--reasoning is not accepted for {args.provider}")
     if args.provider == "wity" and args.model != "wity-1":
@@ -226,6 +227,11 @@ def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tu
             parser.error(f"Gemini Decisions model must be one of {', '.join(MODELS)}")
     if args.provider == "subq" and args.model != "subq-snap-1.3":
         parser.error("SubQ decision model must be subq-snap-1.3 (a pinned version, not subq-snap-latest)")
+    if args.provider == "openrouter-decisions":
+        from streamdecisionbench.adapters.openrouter_decisions import model_error
+
+        if error := model_error(args.model):
+            parser.error(error)
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("timeout must be positive and finite")
     if args.max_attempts < 1:
@@ -258,7 +264,7 @@ def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tu
         config["reasoning"] = args.reasoning or "auto"
     if args.provider == "anthropic":
         config["thinking"] = args.thinking or "adaptive"
-    if args.provider in {"openai-decisions", "gemini-decisions", "anthropic", "subq"}:
+    if args.provider in {"openai-decisions", "gemini-decisions", "anthropic", "subq", "openrouter-decisions"}:
         config["rate_limit_policy"] = "http429_5xx_retry_after_shared_cooldown_v1"
     if args.provider in {"wity", "perplexity"}:
         config["rate_limit_policy"] = "http429_retry_after_shared_cooldown_v1"
@@ -302,6 +308,10 @@ def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tu
         from streamdecisionbench.adapters.subq import SubQAdapter
 
         factory = lambda: SubQAdapter(model=args.model, timeout=args.timeout)
+    elif args.provider == "openrouter-decisions":
+        from streamdecisionbench.adapters.openrouter_decisions import OpenRouterDecisionsAdapter
+
+        factory = lambda: OpenRouterDecisionsAdapter(model=args.model, timeout=args.timeout)
     else:
         from streamdecisionbench.adapters.cloudflare import CloudflareAdapter
 

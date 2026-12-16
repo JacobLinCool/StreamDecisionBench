@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "paper/analysis"))
-from leaderboard_models import HOSTED_MODELS, HOSTED_PASSES
+from leaderboard_models import HOSTED_LABELS, HOSTED_MODELS, HOSTED_PASSES
 from lite_hosted import load_summary as load_hosted_summary
 from lite_numbers import MODELS
 from lite_openweight import write_tex
@@ -312,8 +312,8 @@ def test_glide_exports_match_all_three_native_passes(tmp_path):
     assert row["log_auc_pct"] == pytest.approx(39.42690905472751)
     assert row["untimed_pct"] == pytest.approx(80.48611111111111)
     assert row["visual"]["light"] == "#059669"
-    assert sorted(site["settings"], key=lambda row: -row["log_auc_pct"])[11]["id"] == "Glide"
-    assert sorted(site["settings"], key=lambda row: -row["untimed_pct"])[6]["id"] == "Glide"
+    assert sorted(site["settings"], key=lambda row: -row["log_auc_pct"])[15]["id"] == "Glide"
+    assert sorted(site["settings"], key=lambda row: -row["untimed_pct"])[8]["id"] == "Glide"
 
 
 def test_luna_decisions_exports_match_all_three_native_passes(tmp_path):
@@ -339,12 +339,12 @@ def test_luna_decisions_exports_match_all_three_native_passes(tmp_path):
     assert row["log_auc_pct"] == pytest.approx(32.391318225827305)
     assert row["untimed_pct"] == pytest.approx(36.041666666666664)
     assert row["visual"]["light"] == "#c026d3"
-    assert sorted(site["settings"], key=lambda row: -row["log_auc_pct"])[13]["id"] == "LunaDecisions"
+    assert sorted(site["settings"], key=lambda row: -row["log_auc_pct"])[17]["id"] == "LunaDecisions"
 
 
 @pytest.mark.parametrize("name,folder,thinking,failed,log_auc,untimed,rank", [
-    ("HaikuLow", "low", "adaptive", 1, 36.562856360372784, 95.34722222222221, 12),
-    ("HaikuNoThink", "nothink", "disabled", 0, 19.380184408911482, 25.555555555555554, 21),
+    ("HaikuLow", "low", "adaptive", 1, 36.562856360372784, 95.34722222222221, 16),
+    ("HaikuNoThink", "nothink", "disabled", 0, 19.380184408911482, 25.555555555555554, 25),
 ])
 def test_claude_haiku_exports_match_all_three_passes(name, folder, thinking, failed, log_auc, untimed, rank, tmp_path):
     result = load_hosted_summary()["hosted"][name]
@@ -372,8 +372,8 @@ def test_claude_haiku_exports_match_all_three_passes(name, folder, thinking, fai
 
 
 @pytest.mark.parametrize("name,version,date,budgets,failed,log_auc,untimed,color,rank", [
-    ("GeminiDecision", 1, "20261112", (5, 10, 5), 886, 63.7348217036371, 72.70833333333331, "#1e3a8a", 1),
-    ("GeminiDecision2", 2, "20261216", (10, 10, 10), 622, 80.71036909474269, 97.08333333333333, "#0369a1", 0),
+    ("GeminiDecision", 1, "20261112", (5, 10, 5), 886, 63.7348217036371, 72.70833333333331, "#1e3a8a", 3),
+    ("GeminiDecision2", 2, "20261216", (10, 10, 10), 622, 80.71036909474269, 97.08333333333333, "#0369a1", 1),
 ])
 def test_gemini_decision_exports_match_all_three_native_passes(
     name, version, date, budgets, failed, log_auc, untimed, color, rank, tmp_path,
@@ -435,3 +435,49 @@ def test_subq_snap_exports_match_all_three_native_passes(tmp_path):
     assert row["log_auc_pct"] == pytest.approx(46.1626352362175)
     assert row["untimed_pct"] == pytest.approx(71.66666666666667)
     assert row["visual"]["light"] == "#e11d48"
+
+
+@pytest.mark.parametrize("name,slug,model,served,upstream,budget,failed,log_auc,untimed,color,rank", [
+    ("LiquidD13Ultra", "liquid-d1-3-ultra", "liquid/d1.3-ultra", "liquid/d1.3-ultra-20261130", "Liquid", 5, 15,
+     81.66311923508715, 92.5, "#4f46e5", 0),
+    ("LiquidD13", "liquid-d1-3", "liquid/d1.3", "liquid/d1.3-20261210", "Liquid", 5, 0,
+     77.90472960803261, 89.79166666666667, "#818cf8", 2),
+    ("NemotronDecision", "nemotron-3-5-decision-8b", "nvidia/nemotron-3.5-decision-8b",
+     "nvidia/nemotron-3.5-decision-8b-20261208", "DeepInfra", 10, 0, 53.524752093990976, 60.416666666666664, "#7f1d1d", 8),
+    ("MicrosoftDecision", "microsoft-decision-1-1", "microsoft/microsoft-decision-1.1",
+     "microsoft/microsoft-decision-1.1-20261117", "Azure", 5, 0, 48.18688710327268, 52.916666666666664, "#57534e", 11),
+])
+def test_openrouter_decisions_exports_match_all_three_passes(
+    name, slug, model, served, upstream, budget, failed, log_auc, untimed, color, rank, tmp_path,
+):
+    result = load_hosted_summary()["hosted"][name]
+    repeat = json.loads((ROOT / f"docs/lite/results/openrouter-decisions-20261217/{slug}/repeats.json").read_text())
+    assert len(result["passes"]) == len(HOSTED_PASSES[name]) == 3
+    assert result["model"] == repeat["model"] == model
+    assert 100 * result["accuracy"] == pytest.approx(repeat["primary"]["mean_log_auc_pct"])
+    assert 100 * result["auc_sample_sd"] == pytest.approx(repeat["primary"]["sample_sd_log_auc_points"])
+    assert 100 * result["untimed"] == pytest.approx(repeat["untimed"]["mean_accuracy_pct"])
+    assert repeat["refusals"]["responses_with_refusals"] == 0
+    assert repeat["served_models"] == [served] and repeat["upstream_providers"] == [upstream]
+    for record, measured in zip(result["passes"], repeat["passes"], strict=True):
+        assert record["provenance"]["run"] == measured["run"]
+        assert record["provenance"]["sha256"]["events.jsonl"] == measured["events_sha256"]
+        frozen = json.loads((ROOT / record["provenance"]["run"] / "run.json").read_text())
+        assert frozen["status"] == "complete"
+        assert frozen["config"]["provider"] == "openrouter-decisions"
+        assert frozen["config"]["model"] == model
+        assert frozen["config"]["max_attempts"] == budget
+        assert frozen["config"]["rate_limit_policy"] == "http429_5xx_retry_after_shared_cooldown_v1"
+        assert record["served_models"] == [served]
+        assert record["retry_reliability"] == measured["retry_reliability"]
+        assert record["retry_reliability"]["successful_logical_requests"] == 480
+        assert set(record["retry_reliability"]["attempt_errors_by_type"]) <= {"RetryableHTTPError"}
+    assert sum(r["retry_reliability"]["failed_attempts"] for r in result["passes"]) == failed
+    site = site_build.build(tmp_path)
+    row = sorted(site["settings"], key=lambda row: -row["log_auc_pct"])[rank]
+    assert row["id"] == name
+    assert row["label"] == HOSTED_LABELS[name]
+    assert row["passes"] == 3
+    assert row["log_auc_pct"] == pytest.approx(log_auc)
+    assert row["untimed_pct"] == pytest.approx(untimed)
+    assert row["visual"]["light"] == color

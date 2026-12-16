@@ -122,6 +122,9 @@ def publish(data: dict) -> None:
         "[Gemini Decision 2](../gemini-decision-2-20261216/README.md) returned valid responses for all 1,440 requests. "
         "Of these, 405 required retries after a total of 622 HTTP 429 responses. All three passes allowed up to ten attempts per request. "
         "SubQ Snap 1.3 through Subquadratic's Decisions API completed 1,440 of 1,440 logical requests without failed attempts or retries.", "",
+        "[Four decision models through OpenRouter's Decisions API](../openrouter-decisions-20261217/README.md) returned valid responses for all 5,760 requests. "
+        "Liquid d1.3 Ultra recovered 15 HTTP 429 responses, each on the second attempt; Liquid d1.3, Nemotron 3.5 Decision 8B and Microsoft Decision 1.1 had no failed attempts. "
+        "Nemotron allowed ten attempts per request after two earlier sessions stopped on HTTP 429; the others allowed five.", "",
         "Scores are equal means of independently integrated log-AUC over 0.5–8 s. SD is sample standard deviation across passes, in percentage points; it is unavailable for a single pass. Latency values average within-pass quantiles.", "",
         "| Setting | Passes | Mean log-AUC ± SD (%) | Mean untimed (%) | Mean p50 / p95 (s) | Individual log-AUC (%) |",
         "|---|---:|---:|---:|---:|---|"]

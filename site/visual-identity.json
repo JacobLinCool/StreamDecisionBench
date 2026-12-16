@@ -173,5 +173,25 @@
     "light": "#e11d48",
     "dark": "#fb7185",
     "dash": "solid"
+  },
+  "LiquidD13Ultra": {
+    "light": "#4f46e5",
+    "dark": "#6366f1",
+    "dash": "solid"
+  },
+  "LiquidD13": {
+    "light": "#818cf8",
+    "dark": "#c7d2fe",
+    "dash": "dashed"
+  },
+  "NemotronDecision": {
+    "light": "#7f1d1d",
+    "dark": "#fca5a5",
+    "dash": "solid"
+  },
+  "MicrosoftDecision": {
+    "light": "#57534e",
+    "dark": "#d6d3d1",
+    "dash": "solid"
   }
 }

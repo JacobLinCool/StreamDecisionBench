@@ -39,13 +39,17 @@ Latency includes the remote service and internet round trip from the benchmark c
 
 | Setting | Model | Passes | Mean log-AUC ± SD (%) | Mean untimed (%) | Mean median latency (s) |
 |---|---|---:|---:|---:|---:|
+| Liquid d1.3 Ultra (OpenRouter) | `liquid/d1.3-ultra` | 3 | 81.66 ± 0.59 | 92.50 | 0.420 |
 | Gemini Decision 2 (Decisions API) | `gemini-decision-2` | 3 | 80.71 ± 0.89 | 97.08 | 0.677 |
+| Liquid d1.3 (OpenRouter) | `liquid/d1.3` | 3 | 77.90 ± 0.81 | 89.79 | 0.463 |
 | Gemini Decision 1 (Decisions API) | `gemini-decision-1` | 3 | 63.73 ± 0.46 | 72.71 | 0.533 |
 | Perplexity Decider v1 27B | `pplx-decider-v1-27b` | 3 | 63.37 ± 0.27 | 70.00 | 0.379 |
 | Jev | `jev-latest` | 3 | 58.50 ± 1.10 | 62.36 | 0.232 |
 | GPT-5.6 Terra · none | `gpt-5.6-terra` | 3 | 55.46 ± 1.29 | 81.88 | 1.360 |
+| Nemotron 3.5 Decision 8B (OpenRouter) | `nvidia/nemotron-3.5-decision-8b` | 3 | 53.52 ± 3.52 | 60.42 | 0.393 |
 | GPT-5.6 Terra · low | `gpt-5.6-terra` | 3 | 52.06 ± 3.48 | 95.76 | 2.134 |
 | GPT-6 Astra · low | `gpt-6-astra` | 3 | 49.51 ± 4.44 | 99.86 | 2.353 |
+| Microsoft Decision 1.1 (OpenRouter) | `microsoft/microsoft-decision-1.1` | 3 | 48.19 ± 0.24 | 52.92 | 0.370 |
 | SubQ Snap 1.3 | `subq-snap-1.3` | 3 | 46.16 ± 0.78 | 71.67 | 1.656 |
 | GPT-5.6 Luna · low | `gpt-5.6-luna` | 3 | 45.45 ± 0.70 | 89.93 | 2.443 |
 | GLiDE (Fastino) | `fastino/GLiDE` | 3 | 39.43 ± 2.11 | 80.49 | 5.546 |
@@ -233,6 +237,10 @@ uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
 uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
   --out runs/my-subq-snap --provider subq --model subq-snap-1.3
 
+# Decision models from other vendors through OpenRouter's Decisions API
+uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
+  --out runs/my-d1-3-ultra --provider openrouter-decisions --model liquid/d1.3-ultra
+
 # Claude models (Anthropic Messages API with strict structured outputs)
 uv run python -m streamdecisionbench.lite run --data data/lite/v1 \
   --out runs/my-claude --provider anthropic --model claude-haiku-5-5 --effort low
@@ -276,6 +284,25 @@ overloaded) are retried with the runner's own backoff. Subquadratic currently of
 of charge, so costs here use its standard rate from the December 7, 2026 release notes: $0.04 per
 million text input tokens, with free output. One 480-request pass used about 1.37M input tokens,
 about $0.055 at that rate.
+
+The OpenRouter Decisions provider uses `OPENROUTER_API_KEY` and the optional
+`OPENROUTER_BASE_URL` (default `https://openrouter.ai/api/v1`). The adapter calls OpenRouter's
+[Decisions API](https://openrouter.ai/docs/guides/features/decisions) (`POST /decisions`), which
+serves decision models from several vendors under one key, for example
+`liquid/d1.3-ultra`, `liquid/d1.3`, `nvidia/nemotron-3.5-decision-8b` and
+`microsoft/microsoft-decision-1.1`. Any `vendor/model` slug is accepted
+except a moving alias (`~vendor/model`, or a name ending in `-latest`) or a variant such as
+`:free`, either of which could change the model or its routing partway through a run. The API
+takes System One requests as they are, so the adapter sends the state and each question's type,
+instructions and criteria unchanged and keeps the returned probabilities and confidence. Each
+response names the served model, usually a dated snapshot of the requested slug (such as
+`liquid/d1.3-ultra-20261130`), and the upstream provider that answered. Both are recorded with
+every response, along with the charge OpenRouter reports (`usage.cost`, in US dollars) and a flag
+when the provider read only part of the state. A refused question commits to no option and counts
+as wrong wherever the composed decision uses it. Timeout, workers and retries follow the OpenAI
+Decisions provider. HTTP 429 and 5xx (including 502, 524 and 529, upstream failures that are not
+billed) are retried, honoring `Retry-After` if one is sent. Any other rejection stops the run; when
+a provider rejects a question type, the error keeps the list of types it accepts.
 
 The Anthropic provider uses `ANTHROPIC_API_KEY` and the optional `ANTHROPIC_BASE_URL`. It sends
 the same system prompt as the OpenAI Responses adapter, with the questions and the state as two

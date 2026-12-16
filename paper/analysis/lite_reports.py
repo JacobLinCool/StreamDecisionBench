@@ -185,7 +185,9 @@ def write_index() -> None:
         "GLiDE, GPT-6-Luna through the Decisions API, SubQ Snap 1.3 and Claude Haiku 5.5 with thinking off completed three passes without failed attempts. "
         "Claude Haiku 5.5 low recovered from one timeout. Clef Flash's original pass retains its two recovered timeout attempts. "
         "Both Gemini Decision models recovered from all HTTP 429 responses. The retry budget allowed ten attempts "
-        "per request in the second pass of Decision 1 and in all three passes of Decision 2.", "",
+        "per request in the second pass of Decision 1 and in all three passes of Decision 2. "
+        "The four OpenRouter Decisions models completed three passes each; Liquid d1.3 Ultra recovered from 15 HTTP 429 responses, "
+        "and Nemotron 3.5 Decision 8B allowed ten attempts per request.", "",
         "The self-hosted table shows the referenced individual recordings; the public leaderboard averages their three passes. "
         "No model query is made by this analysis.", "",
         "Each analysis contains `auc.primary`, six `auc.sensitivity` conditions, and fixed 2 s diagnostics in `scores`. "

@@ -1,8 +1,8 @@
 # StreamDecisionBench README figures
 
-These two vector figures use Apache ECharts 6.1.0. Of the 35 single-model settings on the leaderboard,
-18 use hosted APIs and 17 use self-hosted open-weight models.
-These include Gemini Decision 1 and 2 through the Decisions API, SubQ Snap 1.3, Claude Haiku 5.5 low and thinking off, GPT-6-Luna through the Decisions API, GLiDE (Fastino), Perplexity Decider v1 27B, Wity auto/off, Cloudflare Clef and Clef Flash, Winnow-12B, Winnow-E4B and all six Decision 2.0 models.
+These two vector figures use Apache ECharts 6.1.0. Of the 39 single-model settings on the leaderboard,
+22 use hosted APIs and 17 use self-hosted open-weight models.
+These include Liquid d1.3 Ultra, Liquid d1.3, Nemotron 3.5 Decision 8B and Microsoft Decision 1.1 through OpenRouter, Gemini Decision 1 and 2 through the Decisions API, SubQ Snap 1.3, Claude Haiku 5.5 low and thinking off, GPT-6-Luna through the Decisions API, GLiDE (Fastino), Perplexity Decider v1 27B, Wity auto/off, Cloudflare Clef and Clef Flash, Winnow-12B, Winnow-E4B and all six Decision 2.0 models.
 Bars start at zero and rank settings by normalized log-AUC over 0.5–8 seconds.
 
 The second figure plots **in-force accuracy against the time-step interval**, on a logarithmic

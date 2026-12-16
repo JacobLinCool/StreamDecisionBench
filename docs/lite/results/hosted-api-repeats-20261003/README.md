@@ -4,17 +4,23 @@ Wity auto and off each have one complete pass; all other hosted settings have th
 
 [Gemini Decision 2](../gemini-decision-2-20261216/README.md) returned valid responses for all 1,440 requests. Of these, 405 required retries after a total of 622 HTTP 429 responses. All three passes allowed up to ten attempts per request. SubQ Snap 1.3 through Subquadratic's Decisions API completed 1,440 of 1,440 logical requests without failed attempts or retries.
 
+[Four decision models through OpenRouter's Decisions API](../openrouter-decisions-20261217/README.md) returned valid responses for all 5,760 requests. Liquid d1.3 Ultra recovered 15 HTTP 429 responses, each on the second attempt; Liquid d1.3, Nemotron 3.5 Decision 8B and Microsoft Decision 1.1 had no failed attempts. Nemotron allowed ten attempts per request after two earlier sessions stopped on HTTP 429; the others allowed five.
+
 Scores are equal means of independently integrated log-AUC over 0.5–8 s. SD is sample standard deviation across passes, in percentage points; it is unavailable for a single pass. Latency values average within-pass quantiles.
 
 | Setting | Passes | Mean log-AUC ± SD (%) | Mean untimed (%) | Mean p50 / p95 (s) | Individual log-AUC (%) |
 |---|---:|---:|---:|---:|---|
+| Liquid d1.3 Ultra (OpenRouter) | 3 | 81.66 ± 0.59 | 92.50 | 0.420 / 0.837 | [82.32](../openrouter-decisions-20261217/liquid-d1-3-ultra/REPORT.md), [81.50](../openrouter-decisions-20261217/liquid-d1-3-ultra/pass2/REPORT.md), [81.17](../openrouter-decisions-20261217/liquid-d1-3-ultra/pass3/REPORT.md) |
 | Gemini Decision 2 (Decisions API) | 3 | 80.71 ± 0.89 | 97.08 | 0.677 / 1.000 | [81.68](../gemini-decision-2-20261216/REPORT.md), [80.50](../gemini-decision-2-20261216/pass2/REPORT.md), [79.95](../gemini-decision-2-20261216/pass3/REPORT.md) |
+| Liquid d1.3 (OpenRouter) | 3 | 77.90 ± 0.81 | 89.79 | 0.463 / 0.928 | [76.97](../openrouter-decisions-20261217/liquid-d1-3/REPORT.md), [78.38](../openrouter-decisions-20261217/liquid-d1-3/pass2/REPORT.md), [78.36](../openrouter-decisions-20261217/liquid-d1-3/pass3/REPORT.md) |
 | Gemini Decision 1 (Decisions API) | 3 | 63.73 ± 0.46 | 72.71 | 0.533 / 0.837 | [63.97](../gemini-decision-1-20261112/REPORT.md), [63.20](../gemini-decision-1-20261112/pass2/REPORT.md), [64.03](../gemini-decision-1-20261112/pass3/REPORT.md) |
 | Perplexity Decider v1 27B | 3 | 63.37 ± 0.27 | 70.00 | 0.379 / 0.554 | [63.07](../perplexity-20261003/pass1/REPORT.md), [63.60](../perplexity-20261003/pass2/REPORT.md), [63.45](../perplexity-20261003/pass3/REPORT.md) |
 | Jev | 3 | 58.50 ± 1.10 | 62.36 | 0.232 / 0.366 | [59.63](../four-family/jev-latest/REPORT.md), [57.43](pass2/jev-latest/REPORT.md), [58.45](pass3/jev-latest/REPORT.md) |
 | GPT-5.6 Terra · none | 3 | 55.46 ± 1.29 | 81.88 | 1.360 / 1.824 | [54.11](../four-family/gpt-5.6-terra-none/REPORT.md), [55.62](pass2/gpt-5.6-terra-none/REPORT.md), [56.67](pass3/gpt-5.6-terra-none/REPORT.md) |
+| Nemotron 3.5 Decision 8B (OpenRouter) | 3 | 53.52 ± 3.52 | 60.42 | 0.393 / 2.016 | [49.52](../openrouter-decisions-20261217/nemotron-3-5-decision-8b/REPORT.md), [56.13](../openrouter-decisions-20261217/nemotron-3-5-decision-8b/pass2/REPORT.md), [54.92](../openrouter-decisions-20261217/nemotron-3-5-decision-8b/pass3/REPORT.md) |
 | GPT-5.6 Terra · low | 3 | 52.06 ± 3.48 | 95.76 | 2.134 / 3.251 | [48.04](../four-family/gpt-5.6-terra-low/REPORT.md), [54.03](pass2/gpt-5.6-terra-low/REPORT.md), [54.10](pass3/gpt-5.6-terra-low/REPORT.md) |
 | GPT-6 Astra · low | 3 | 49.51 ± 4.44 | 99.86 | 2.353 / 3.668 | [45.15](../four-family/gpt-6-astra-low/REPORT.md), [49.35](pass2/gpt-6-astra-low/REPORT.md), [54.03](pass3/gpt-6-astra-low/REPORT.md) |
+| Microsoft Decision 1.1 (OpenRouter) | 3 | 48.19 ± 0.24 | 52.92 | 0.370 / 0.471 | [48.03](../openrouter-decisions-20261217/microsoft-decision-1-1/REPORT.md), [48.46](../openrouter-decisions-20261217/microsoft-decision-1-1/pass2/REPORT.md), [48.06](../openrouter-decisions-20261217/microsoft-decision-1-1/pass3/REPORT.md) |
 | SubQ Snap 1.3 | 3 | 46.16 ± 0.78 | 71.67 | 1.656 / 2.193 | [45.37](../subq-snap-1-3-20261212/REPORT.md), [46.19](../subq-snap-1-3-20261212/pass2/REPORT.md), [46.93](../subq-snap-1-3-20261212/pass3/REPORT.md) |
 | GPT-5.6 Luna · low | 3 | 45.45 ± 0.70 | 89.93 | 2.443 / 3.976 | [45.26](../four-family/gpt-5.6-luna-low/REPORT.md), [46.23](pass2/gpt-5.6-luna-low/REPORT.md), [44.86](pass3/gpt-5.6-luna-low/REPORT.md) |
 | GLiDE (Fastino) | 3 | 39.43 ± 2.11 | 80.49 | 5.546 / 17.324 | [39.50](../glide-20261003/REPORT.md), [37.28](../glide-20261003/pass2/REPORT.md), [41.50](../glide-20261003/pass3/REPORT.md) |

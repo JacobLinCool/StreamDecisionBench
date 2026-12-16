@@ -107,6 +107,11 @@ def run_episode(episode: dict, factory: Callable, log: Callable, *, workers: int
                 attempt["ok"] = True
                 r.update(ok=True, received_s=attempt["received_s"], pred=pred, wire_answers=wire,
                          decision=decision, model=response.get("model"), usage=response.get("usage"))
+                # A router names the upstream provider that served the request, and whether it
+                # read only a prefix of the state.
+                for field in ("provider", "truncated"):
+                    if response.get(field) is not None:
+                        r[field] = response[field]
                 refused = [k for k, v in wire.items() if v == INVALID]
                 if refused:
                     r["refused_questions"] = refused

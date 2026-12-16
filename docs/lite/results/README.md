@@ -2,12 +2,13 @@
 
 ## Current four-family evaluation
 
-The public leaderboard covers **35 settings**. Of these, 18 use hosted APIs and 17 use self-hosted open-weight models. Its primary score is normalized log-AUC over 0.5–8 s, with equal scenario weights within each family and equal family weights. All recordings use a 2 s cadence and cover eight scenarios and 480 states per complete setting.
+The public leaderboard covers **39 settings**. Of these, 22 use hosted APIs and 17 use self-hosted open-weight models. Its primary score is normalized log-AUC over 0.5–8 s, with equal scenario weights within each family and equal family weights. All recordings use a 2 s cadence and cover eight scenarios and 480 states per complete setting.
 
-- [Hosted API results](four-family/README.md) cover Luna low/none, Terra low/none, Astra low, Jev, Cloudflare Clef and Clef Flash, Perplexity Decider v1 27B, GLiDE (Fastino), GPT-6-Luna (Decisions API), Gemini Decision 1 and 2 (Decisions API), SubQ Snap 1.3, Claude Haiku 5.5 low and thinking off, and Wity auto/off.
+- [Hosted API results](four-family/README.md) cover Luna low/none, Terra low/none, Astra low, Jev, Cloudflare Clef and Clef Flash, Perplexity Decider v1 27B, GLiDE (Fastino), GPT-6-Luna (Decisions API), Gemini Decision 1 and 2 (Decisions API), SubQ Snap 1.3, Liquid d1.3 Ultra, Liquid d1.3, Nemotron 3.5 Decision 8B and Microsoft Decision 1.1 (OpenRouter), Claude Haiku 5.5 low and thinking off, and Wity auto/off.
 - [RTX PRO 6000 lab results](pro6000-lab-20261001/README.md): nine open-weight settings on the same lab host.
 - [Winnow RunPod RTX PRO 6000 results](winnow-pro6000-20261003/README.md): Winnow-12B and Winnow-E4B, three passes each.
 - [Decision 2.0 RunPod results](decision20-pro6000-20261003/README.md): six native BF16 models, three passes each.
+- [OpenRouter Decisions three-pass results](openrouter-decisions-20261217/README.md): four decision models from three vendors through one key, with retries, costs and recording evidence.
 - [Gemini Decision 2 three-pass results](gemini-decision-2-20261216/README.md) include Google Decisions API scores, rate-limit retries and recording evidence.
 - [SubQ Snap 1.3 three-pass results](subq-snap-1-3-20261212/README.md): Subquadratic Decisions API scores, latency and recording evidence.
 - [Gemini Decision 1 three-pass results](gemini-decision-1-20261112/README.md): Google Decisions API scores, rate-limit retries and recording evidence.
@@ -17,7 +18,7 @@ The public leaderboard covers **35 settings**. Of these, 18 use hosted APIs and 
 - [Perplexity three-pass results](hosted-api-repeats-20261003/README.md): native Decisions API scores, retries and provenance.
 - [Combined leaderboard and interval figures](../../figures/README.md).
 
-The manuscript's main analyses use six hosted settings plus the nine lab settings. Its appendix on hosted settings recorded later reports Cloudflare Clef and Clef Flash, Perplexity, GLiDE, the Luna Decisions API and Claude Haiku 5.5. Gemini Decision 1 and 2, SubQ Snap 1.3, Wity, Winnow and Decision 2.0 extend the public leaderboard only. Luna, Terra and Jev combine the unchanged original 360 responses with separate 120-response presenter passes. Astra, Clef and Clef Flash each recorded all 480 states in one session.
+The manuscript's main analyses use six hosted settings plus the nine lab settings. Its appendix on hosted settings recorded later reports Cloudflare Clef and Clef Flash, Perplexity, GLiDE, the Luna Decisions API and Claude Haiku 5.5. Gemini Decision 1 and 2, SubQ Snap 1.3, the four OpenRouter models, Wity, Winnow and Decision 2.0 extend the public leaderboard only. Luna, Terra and Jev combine the unchanged original 360 responses with separate 120-response presenter passes. Astra, Clef and Clef Flash each recorded all 480 states in one session.
 
 Per-setting reports are English. Their opening summaries use log-AUC; recording-cadence diagnostics, raw-clock results and secondary network estimates retain separate labels. See the [protocol](../PROTOCOL.md) for clock and interpretation rules. Reproduce current reports with `uv run python paper/analysis/lite_reports.py`, without model calls.
 

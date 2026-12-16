@@ -81,6 +81,20 @@ HOSTED_PASSES["SubQSnap"] = tuple(
      f"lite-v1-subq-snap-1-3-20261212-pass{index}-retry-v1")
     for index in range(1, 4))
 
+# Decision models from several vendors through OpenRouter's Decisions API, recorded on
+# 2026-12-17 (local date). Each model has three back-to-back passes; reports share one folder.
+OPENROUTER_FOLDER = "openrouter-decisions-20261217"
+for name, label, slug in (
+        ("LiquidD13Ultra", "Liquid d1.3 Ultra (OpenRouter)", "liquid-d1-3-ultra"),
+        ("LiquidD13", "Liquid d1.3 (OpenRouter)", "liquid-d1-3"),
+        ("NemotronDecision", "Nemotron 3.5 Decision 8B (OpenRouter)", "nemotron-3-5-decision-8b"),
+        ("MicrosoftDecision", "Microsoft Decision 1.1 (OpenRouter)", "microsoft-decision-1-1")):
+    HOSTED_LABELS[name] = label
+    HOSTED_PASSES[name] = tuple(
+        (f"{OPENROUTER_FOLDER}/{slug}" + (f"/pass{index}" if index > 1 else ""),
+         f"lite-v1-{slug}-20261217-pass{index}-retry-v1")
+        for index in range(1, 4))
+
 # The public leaderboard includes two generations of Luna. Keep the short
 # column names in the manuscript and the original per-pass reports unchanged.
 LEADERBOARD_LABELS = {
