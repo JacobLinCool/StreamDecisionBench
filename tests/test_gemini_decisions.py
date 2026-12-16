@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from streamdecisionbench.adapters.base import RetryableHTTPError
-from streamdecisionbench.adapters.gemini_decisions import MODEL, GeminiDecisionsAdapter, GeminiDecisionsAPIError
+from streamdecisionbench.adapters.gemini_decisions import GeminiDecisionsAdapter, GeminiDecisionsAPIError
 from streamdecisionbench.jev import INVALID, ContractError, committed_answer, validate_response
 
 REQUEST = {"state": {"message": "An outage"}, "questions": {
@@ -34,35 +34,50 @@ def result():
                  "input_tokens_by_modality": [{"modality": "text", "tokens": 120}]}}
 
 
-def adapter_for(handler):
-    return GeminiDecisionsAdapter(api_key="test", base_url="https://gem.test/v1beta/",
+def adapter_for(handler, model):
+    return GeminiDecisionsAdapter(model=model, api_key="test", base_url="https://gem.test/v1beta/",
                                   transport=httpx.MockTransport(handler))
 
 
-def call(handler, request=REQUEST):
-    adapter = adapter_for(handler)
+def call(handler, request=REQUEST, *, model="gemini-decision-2"):
+    adapter = adapter_for(handler, model)
     try:
         return adapter.system_one(request)
     finally:
         adapter.close()
 
 
-def test_native_wire_maps_questions_and_answers():
+@pytest.mark.parametrize("model", ["gemini-decision-1", "gemini-decision-2"])
+def test_native_wire_maps_questions_and_answers(model):
     def handler(request):
         assert str(request.url) == "https://gem.test/v1beta/decisions"
         assert request.headers["x-goog-api-key"] == "test"
-        assert json.loads(request.content) == {"model": MODEL, "input": json.dumps(REQUEST["state"]),
+        assert json.loads(request.content) == {"model": model, "input": json.dumps(REQUEST["state"]),
                                                "questions": NATIVE_QUESTIONS}
         return httpx.Response(200, json=result())
-    response = call(handler, {**REQUEST, "gold": "never send"})
+    response = call(handler, {**REQUEST, "gold": "never send"}, model=model)
     validate_response(response, REQUEST["questions"])
-    assert response["model"] == MODEL
+    assert response["model"] == model
     assert response["answers"]["team"] == {"type": "choice", "choice": "K2", "confidence": 0.9,
                                            "probabilities": {"K2": 0.9, "K1": 0.1}}
     assert response["answers"]["urgent"] == {"type": "noul", "noul": 0.92}
     assert response["answers"]["severity"]["probabilities"] == {"1": 0.3, "0": 0.7}
     assert response["usage"] == {"input_tokens": 120, "output_tokens": 0, "cached_tokens": 0,
                                  "cache_write_tokens": 0, "reasoning_tokens": 0}
+
+
+def test_unknown_model_is_rejected_before_sending():
+    with pytest.raises(ValueError, match="Gemini Decisions model"):
+        GeminiDecisionsAdapter(model="gemini-decision-latest", api_key="test")
+
+
+@pytest.mark.parametrize("probability", [0.0, 0.004, 0.997, 1.0])
+def test_decision_2_preserves_full_noul_range(probability):
+    payload = result()
+    payload["answers"]["urgent"]["noul"] = probability
+    response = call(lambda request: httpx.Response(200, json=payload))
+    validate_response(response, REQUEST["questions"])
+    assert response["answers"]["urgent"]["noul"] == probability
 
 
 def test_safety_block_declines_every_question():
@@ -97,7 +112,8 @@ def test_malformed_responses_are_rejected(payload):
         call(lambda request: httpx.Response(200, json=payload))
 
 
-def test_cli_records_native_settings(monkeypatch, tmp_path):
+@pytest.mark.parametrize("model", ["gemini-decision-1", "gemini-decision-2"])
+def test_cli_records_native_settings(monkeypatch, tmp_path, model):
     import streamdecisionbench.adapters.gemini_decisions as decisions
     import streamdecisionbench.cli as cli
     import streamdecisionbench.lite.runtime as runtime
@@ -113,9 +129,10 @@ def test_cli_records_native_settings(monkeypatch, tmp_path):
         return {}
     monkeypatch.setattr(runtime, "run_dataset", run)
     monkeypatch.setattr(sys, "argv", ["lite", "run", "--data", str(tmp_path), "--out", str(tmp_path / "out"),
-                                    "--provider", "gemini-decisions", "--model", MODEL])
+                                    "--provider", "gemini-decisions", "--model", model])
     lite_cli.main()
     assert captured["provider"] == "gemini-decisions" and captured["reasoning_effort"] is None
     assert captured["request_timeout_s"] == 20 and not captured["custom_endpoint"]
     assert captured["rate_limit_policy"] == "http429_5xx_retry_after_shared_cooldown_v1"
-    assert captured["adapter"] == {"model": MODEL, "timeout": 20}
+    assert captured["model"] == model
+    assert captured["adapter"] == {"model": model, "timeout": 20}

@@ -179,13 +179,13 @@ def write_index() -> None:
             lines.append("| " + " | ".join([label, *[f"{100*v:.2f}%" for v in values], f"[report]({link})"]) + " |")
         lines += [""]
     lines += [
-        "Wity auto/off each have one pass with 16 workers and Retry-After recovery; all other hosted scores average three passes, each over all 480 states with 32 workers. "
-        "SD is sample standard deviation across passes, in percentage points; unavailable for one pass. The original Luna, Terra and Jev passes "
-        "combine disjoint six-scenario and presenter sessions. GLiDE and GPT-6-Luna through the Decisions API completed three passes without failed attempts; "
-        "Claude Haiku 5.5 thinking off completed its three passes without failed attempts, and Claude Haiku 5.5 low recovered one timeout; "
-        "Gemini Decision 1 recovered every HTTP 429 rate-limit rejection, with ten attempts per request in its second pass; "
-        "SubQ Snap 1.3 completed its three passes without failed attempts; "
-        "Clef Flash's original pass retains its two recovered timeout attempts. "
+        "Wity auto/off each have one pass with 16 workers and Retry-After recovery. All other hosted scores average three passes, each over all 480 states with 32 workers. "
+        "SD is the sample standard deviation across passes in percentage points and is unavailable for a single pass. The original Luna, Terra and Jev passes "
+        "combine disjoint six-scenario and presenter sessions.", "",
+        "GLiDE, GPT-6-Luna through the Decisions API, SubQ Snap 1.3 and Claude Haiku 5.5 with thinking off completed three passes without failed attempts. "
+        "Claude Haiku 5.5 low recovered from one timeout. Clef Flash's original pass retains its two recovered timeout attempts. "
+        "Both Gemini Decision models recovered from all HTTP 429 responses. The retry budget allowed ten attempts "
+        "per request in the second pass of Decision 1 and in all three passes of Decision 2.", "",
         "The self-hosted table shows the referenced individual recordings; the public leaderboard averages their three passes. "
         "No model query is made by this analysis.", "",
         "Each analysis contains `auc.primary`, six `auc.sensitivity` conditions, and fixed 2 s diagnostics in `scores`. "

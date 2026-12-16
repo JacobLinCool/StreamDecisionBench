@@ -21,7 +21,7 @@ from streamdecisionbench.adapters.base import FatalAdapterError, RetryableHTTPEr
 from streamdecisionbench.adapters.fastino import retry_after_seconds
 from streamdecisionbench.jev import ContractError, validate_request
 
-MODEL = "gemini-decision-1"
+MODELS = ("gemini-decision-1", "gemini-decision-2")
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 # Documented error codes of a request blocked by safety filters (HTTP 400).
 BLOCK_CODES = frozenset({"safety", "prohibited_content", "blocklist", "image_safety", "content_blocked"})
@@ -39,7 +39,7 @@ def _text(value: Any) -> str:
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def to_native(request: dict[str, Any]) -> dict[str, Any]:
+def to_native(request: dict[str, Any], model: str) -> dict[str, Any]:
     questions = {}
     for name, q in request["questions"].items():
         native: dict[str, Any] = {"type": q["type"], "instructions": _text(q["instructions"])}
@@ -52,7 +52,7 @@ def to_native(request: dict[str, Any]) -> dict[str, Any]:
             native["criteria"] = {f"{side}_description": _text(criteria[side])
                                   for side in ("true", "false") if side in criteria}
         questions[name] = native
-    return {"model": MODEL, "input": _text(request["state"]), "questions": questions}
+    return {"model": model, "input": _text(request["state"]), "questions": questions}
 
 
 def from_native(result: dict[str, Any], questions: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -87,11 +87,11 @@ def _block_code(response: httpx.Response) -> str | None:
 
 
 class GeminiDecisionsAdapter(StatelessAdapter):
-    def __init__(self, model: str = MODEL, *, api_key: str | None = None,
+    def __init__(self, model: str, *, api_key: str | None = None,
                  base_url: str | None = None, timeout: float = 20.0,
                  transport: httpx.BaseTransport | None = None):
-        if model != MODEL:
-            raise ValueError(f"Gemini Decisions model must be {MODEL}")
+        if model not in MODELS:
+            raise ValueError(f"Gemini Decisions model must be one of {', '.join(MODELS)}")
         key = api_key if api_key is not None else os.environ.get("GEMINI_API_KEY")
         if not key:
             raise ValueError("GEMINI_API_KEY is required")
@@ -105,7 +105,7 @@ class GeminiDecisionsAdapter(StatelessAdapter):
     def system_one(self, request: dict[str, Any]) -> dict[str, Any]:
         validate_request(request)
         try:
-            response = self.client.post("/decisions", json=to_native(request))
+            response = self.client.post("/decisions", json=to_native(request, self.model))
         except httpx.TimeoutException as error:
             raise TimeoutError("Gemini Decisions request timed out") from error
         except (httpx.NetworkError, httpx.RemoteProtocolError) as error:
@@ -133,7 +133,7 @@ class GeminiDecisionsAdapter(StatelessAdapter):
                   "output_tokens": usage.get("total_output_tokens") if isinstance(usage, dict) else None}
         if any(type(v) is not int or v < 0 for v in counts.values()):
             raise ContractError("Gemini Decisions response must include nonnegative token counts")
-        # The API echoes no model name; the endpoint serves only the requested model.
+        # The Decisions API does not echo a model ID. Record the ID sent on the wire.
         return {"model": self.model, "answers": from_native(result, request["questions"]),
                 "usage": {**counts, "cached_tokens": 0, "cache_write_tokens": 0, "reasoning_tokens": 0},
                 "request_id": request_id}

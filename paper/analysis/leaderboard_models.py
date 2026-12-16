@@ -66,12 +66,13 @@ HOSTED_PASSES.update({
     for variant, folder in (("HaikuLow", "low"), ("HaikuNoThink", "nothink"))
 })
 
-# Gemini Decision 1 through Google's Decisions API: one native score per question, no generation settings.
-HOSTED_LABELS["GeminiDecision"] = "Gemini Decision 1 (Decisions API)"
-HOSTED_PASSES["GeminiDecision"] = tuple(
-    ("gemini-decision-1-20261112" + (f"/pass{index}" if index > 1 else ""),
-     f"lite-v1-gemini-decision-1-20261112-pass{index}-retry-v1")
-    for index in range(1, 4))
+# Google Decisions API recordings. Each model has three independent passes.
+for name, version, date in (("GeminiDecision", 1, "20261112"), ("GeminiDecision2", 2, "20261216")):
+    folder = f"gemini-decision-{version}-{date}"
+    HOSTED_LABELS[name] = f"Gemini Decision {version} (Decisions API)"
+    HOSTED_PASSES[name] = tuple(
+        (folder if index == 1 else f"{folder}/pass{index}", f"lite-v1-{folder}-pass{index}-retry-v1")
+        for index in range(1, 4))
 
 # SubQ Snap 1.3 through Subquadratic's Decisions API: native System One, no generation settings.
 HOSTED_LABELS["SubQSnap"] = "SubQ Snap 1.3"

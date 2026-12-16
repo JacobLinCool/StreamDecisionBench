@@ -164,6 +164,11 @@
     "dark": "#93c5fd",
     "dash": "solid"
   },
+  "GeminiDecision2": {
+    "light": "#0369a1",
+    "dark": "#38bdf8",
+    "dash": "solid"
+  },
   "SubQSnap": {
     "light": "#e11d48",
     "dark": "#fb7185",

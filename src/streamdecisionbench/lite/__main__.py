@@ -219,8 +219,11 @@ def prepare_run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tu
         parser.error("Fastino decision model must be fastino/GLiDE")
     if args.provider == "openai-decisions" and args.model != "gpt-6-luna":
         parser.error("OpenAI Decisions model must be gpt-6-luna")
-    if args.provider == "gemini-decisions" and args.model != "gemini-decision-1":
-        parser.error("Gemini Decisions model must be gemini-decision-1")
+    if args.provider == "gemini-decisions":
+        from streamdecisionbench.adapters.gemini_decisions import MODELS
+
+        if args.model not in MODELS:
+            parser.error(f"Gemini Decisions model must be one of {', '.join(MODELS)}")
     if args.provider == "subq" and args.model != "subq-snap-1.3":
         parser.error("SubQ decision model must be subq-snap-1.3 (a pinned version, not subq-snap-latest)")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
